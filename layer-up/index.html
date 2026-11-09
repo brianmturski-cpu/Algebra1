@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="../config.js"></script><script src="../turnin.js"></script></head><body style="margin:0">
+<a href="../" style="position:fixed;left:10px;bottom:10px;z-index:50;font:700 14px system-ui,sans-serif;background:#1d1b18;color:#fff;padding:8px 12px;border-radius:999px;text-decoration:none;opacity:.85">&larr; All labs</a>
+<title>Layer Up Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&family=Unbounded:wght@500;600;700&display=swap">
+<style>
+/* Layout: print-shop console. Work panel on the left, the live 3D print on the right; stacks on phones. */
+:root{
+  --bg:#EDF1F0; --surface:#FFFFFF; --sunk:#E3E9E7; --ink:#14201E; --muted:#56655F; --line:#CCD7D3;
+  --accent:#0A7468; --accent-ink:#FFFFFF; --accent-soft:#D5ECE8;
+  --good:#1D7537; --good-soft:#DDF1E2; --bad:#B0281F; --bad-soft:#FBE3E0; --warn:#7A5300; --warn-soft:#FBF0D4;
+  --plate:#2A3432; --plate-hi:#46524F; --ghost:#9FB0AB;
+  --fil1:#0A7468; --fil2:#D2492C; --fil3:#3B57D2; --fil4:#B88A00; --fil5:#8A3FB5;
+  --display:"Unbounded", "Segoe UI", system-ui, sans-serif;
+  --body:"Lexend", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1514; --surface:#16201E; --sunk:#1D2A28; --ink:#E2EBE8; --muted:#97A9A4; --line:#2B3A37;
+  --accent:#3DC2AF; --accent-ink:#03201B; --accent-soft:#163A35;
+  --good:#5ACF7B; --good-soft:#163323; --bad:#FF8C80; --bad-soft:#3A1A17; --warn:#F2C35B; --warn-soft:#3A2E12;
+  --plate:#0A0F0E; --plate-hi:#2C3835; --ghost:#4F625D;
+  --fil1:#3DC2AF; --fil2:#FF7D5C; --fil3:#7D93FF; --fil4:#F2C35B; --fil5:#C98AF0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1514; --surface:#16201E; --sunk:#1D2A28; --ink:#E2EBE8; --muted:#97A9A4; --line:#2B3A37;
+  --accent:#3DC2AF; --accent-ink:#03201B; --accent-soft:#163A35;
+  --good:#5ACF7B; --good-soft:#163323; --bad:#FF8C80; --bad-soft:#3A1A17; --warn:#F2C35B; --warn-soft:#3A2E12;
+  --plate:#0A0F0E; --plate-hi:#2C3835; --ghost:#4F625D;
+  --fil1:#3DC2AF; --fil2:#FF7D5C; --fil3:#7D93FF; --fil4:#F2C35B; --fil5:#C98AF0; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header.bar .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:10px}
+.brand{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:0;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;cursor:pointer}
+.brand svg{flex:none}
+.bar .spacer{flex:1}
+.pill{font-family:var(--display);font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:6px;background:var(--sunk);color:var(--muted);font-variant-numeric:tabular-nums}
+.pill.time{color:var(--ink)}
+.pill.time.low{background:var(--warn-soft);color:var(--warn)}
+.pill.layers{background:var(--accent-soft);color:var(--accent)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn.small{min-height:36px;padding:4px 12px;font-size:15px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+main{padding-block:20px 48px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+.eyebrow{font-family:var(--display);font-weight:500;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+/* Home */
+.hero{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;padding-block:12px 24px}
+.hero h1{font-size:clamp(28px,5vw,48px);letter-spacing:-.01em}
+.hero p{margin:8px 0 0;color:var(--muted);max-width:56ch}
+.hero canvas{width:150px;height:130px}
+.home-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
+.panel h2{font-size:21px;margin-bottom:4px}
+.panel .sub{color:var(--muted);margin:0 0 16px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.field label,.legend{font-weight:700;font-size:15px}
+.field input[type=text]{min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+.names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:6px 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;font-variant-numeric:tabular-nums}
+.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin-top:6px}
+.checks label{display:flex;gap:8px;align-items:center;font-size:15px;cursor:pointer}
+.checks input{width:18px;height:18px;accent-color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;gap:2px;text-align:left;padding:14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;min-width:0}
+.tile:hover{border-color:var(--accent)}
+.tile .num{font-family:var(--display);font-weight:700;color:var(--accent);font-size:14px;letter-spacing:.08em}
+.tile .t{font-weight:700}
+.tile .ex{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.tile.mixed{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;background:var(--accent-soft);border-color:transparent}
+.resume{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:var(--warn-soft);color:var(--ink);border-radius:10px;padding:12px 16px;margin-bottom:20px}
+.howto{margin:20px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.howto li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:15px}
+.howto b{display:block;font-family:var(--display);font-size:16px;margin-bottom:2px}
+
+/* Play */
+.play{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.roles{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.role{display:flex;gap:6px;align-items:baseline;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:15px}
+.role b{font-family:var(--display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.qhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.prompt{font-size:19px;margin:0 0 10px}
+.display{font-size:clamp(24px,4vw,32px);font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0 14px;letter-spacing:.01em;overflow-wrap:anywhere}
+.words{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:14px}
+.words b{color:var(--ink)}
+.answer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 4px}
+.answer .lab{font-weight:700;font-size:20px}
+.answer input[type=text]{width:150px;min-height:48px;padding:8px 12px;font-size:22px;font-weight:700;border:2px solid var(--line);border-radius:8px;background:var(--bg);font-variant-numeric:tabular-nums}
+.answer input[type=text]:focus{border-color:var(--accent)}
+.answer select{min-height:48px;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);font-size:17px;max-width:100%}
+.choices{display:grid;gap:8px;margin:8px 0}
+.choice{text-align:left;padding:12px 14px;border-radius:8px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-size:18px;font-variant-numeric:tabular-nums}
+.choice[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.fb{margin-top:16px;border-radius:10px;padding:12px 16px;font-size:17px}
+.fb.bad{background:var(--bad-soft);border-left:5px solid var(--bad)}
+.fb.good{background:var(--good-soft);border-left:5px solid var(--good)}
+.fb.hint{background:var(--warn-soft);border-left:5px solid var(--warn)}
+.fb .h{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.fb.bad .h{color:var(--bad)} .fb.good .h{color:var(--good)} .fb.hint .h{color:var(--warn)}
+.frame{margin-top:8px;padding:8px 12px;border-radius:8px;background:var(--surface);font-weight:700}
+.steps{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.steps li{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.steps .e{font-weight:700;font-size:19px}
+.steps .n{color:var(--muted);font-size:15px}
+table.vals{border-collapse:collapse;margin:6px 0 14px;font-variant-numeric:tabular-nums;font-size:19px}
+table.vals th,table.vals td{border:1.5px solid var(--line);padding:6px 14px;text-align:center}
+table.vals th{background:var(--sunk);font-weight:700;text-align:left;white-space:nowrap}
+.scroll{overflow-x:auto;max-width:100%}
+svg.graph{width:100%;max-width:360px;height:auto;display:block;margin:4px 0 12px}
+svg .grid{stroke:var(--line);stroke-width:1}
+svg .axis{stroke:var(--muted);stroke-width:1.6}
+svg .lbl{fill:var(--muted);font:12px var(--body);paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+svg .curve{stroke:var(--accent);stroke-width:3;fill:none;stroke-linejoin:round}
+svg .dot{fill:var(--accent)}
+svg .vdot{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+svg.nl{width:100%;max-width:560px;height:auto;display:block;margin:4px 0 6px;touch-action:manipulation}
+svg.nl .hit{fill:transparent;cursor:pointer}
+svg.nl .hit:hover{fill:var(--accent-soft)}
+svg.nl .tick{stroke:var(--ink);stroke-width:1.5}
+svg.nl .base{stroke:var(--ink);stroke-width:2}
+svg.nl .shade{stroke:var(--accent);stroke-width:7;stroke-linecap:round}
+svg.nl .arrow{fill:var(--accent)}
+svg.nl .open{fill:var(--surface);stroke:var(--accent);stroke-width:3}
+svg.nl .closed{fill:var(--accent);stroke:var(--accent);stroke-width:3}
+svg.nl text{fill:var(--ink);font:13px var(--body);text-anchor:middle}
+.nlctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.nlctl .legend{font-size:14px;color:var(--muted)}
+
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px);display:grid;gap:12px}
+.printer{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.printer canvas{width:100%;height:240px;display:block;border-radius:8px;background:var(--sunk)}
+.pmeta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:10px}
+.pmeta .nm{font-family:var(--display);font-weight:700;font-size:18px}
+.pmeta .ct{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted);font-size:15px}
+.prog{height:8px;border-radius:4px;background:var(--sunk);overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.shelf{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.shelf span{font-size:13px;padding:2px 8px;border-radius:6px;background:var(--good-soft);color:var(--good);font-weight:700}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mini div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.mini b{display:block;font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums;line-height:1.1}
+.mini span{font-size:13px;color:var(--muted)}
+.score-rule{font-size:13px;color:var(--muted);line-height:1.4}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:700;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px);text-align:center}
+.banner{background:var(--warn-soft);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:700}
+
+/* Report */
+.report h1{font-size:clamp(30px,5vw,44px)}
+.bigs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.bigs div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.bigs b{display:block;font-family:var(--display);font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.bigs span{color:var(--muted);font-size:14px}
+.skrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 90px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.skrow:last-child{border-bottom:0}
+.bar2{height:12px;border-radius:6px;background:var(--sunk);overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--accent)}
+.bar2 i.lowv{background:var(--bad)}
+.skrow .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.flag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:5px;background:var(--bad-soft);color:var(--bad);margin-left:6px}
+.next{margin-top:18px}
+.next ul{margin:6px 0 0;padding-left:20px}
+
+@media (max-width:820px){
+  .play{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;order:-1;grid-template-columns:minmax(0,1fr)}
+  .printer{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center}
+  .printer canvas{height:120px}
+  .printer .pmeta{margin-top:0}
+  .mini{display:none}
+  .home-grid{grid-template-columns:minmax(0,1fr)}
+  .howto{grid-template-columns:minmax(0,1fr)}
+  .bigs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:480px){
+  .hero{grid-template-columns:minmax(0,1fr)} .hero canvas{display:none}
+  .tiles,.checks{grid-template-columns:minmax(0,1fr)}
+  .names{grid-template-columns:minmax(0,1fr)}
+  .card{padding:16px}
+  .skrow{grid-template-columns:minmax(0,1fr) 70px}.skrow .bar2{grid-column:1/-1;grid-row:2}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div id="app"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- random ---------- */
+let rng=Math.random;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ri=(a,b)=>a+Math.floor(rng()*(b-a+1));
+const pick=a=>a[Math.floor(rng()*a.length)];
+const nz=(a,b)=>{let v;do{v=ri(a,b)}while(v===0);return v};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ---------- formatting ---------- */
+const M='−';
+function n(v){ if(!Number.isInteger(v)) v=Math.round(v*100)/100; return v<0?M+String(-v):String(v); }
+const par=v=>v<0?'('+n(v)+')':n(v);
+function coef(a,v){v=v||'x'; if(a===1)return v; if(a===-1)return M+v; return n(a)+v;}
+function lin(a,b,v){ if(a===0) return n(b); let s=coef(a,v); if(b>0) s+=' + '+b; else if(b<0) s+=' '+M+' '+(-b); return s; }
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1}
+function frac(a,b){ if(b<0){a=-a;b=-b} const g=gcd(a,b); a/=g;b/=g; if(b===1) return n(a); return (a<0?M:'')+Math.abs(a)+'/'+b; }
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function parseNum(s){
+  if(s==null) return NaN;
+  s=String(s).replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/\$/g,'').replace(/,/g,'');
+  if(s.includes('=')) s=s.slice(s.lastIndexOf('=')+1);
+  const m=s.match(/^([+-]?(?:\d+\.?\d*|\.\d+))(?:\/([+-]?(?:\d+\.?\d*|\.\d+)))?/);
+  if(!m) return NaN;
+  const a=parseFloat(m[1]); if(m[2]===undefined) return a;
+  const b=parseFloat(m[2]); return b===0?NaN:a/b;
+}
+function same(v,t){ return Number.isInteger(t)?Math.abs(v-t)<1e-9:Math.abs(v-t)<=0.006; }
+const NEEDNUM='Type a number, like 5, −3, or 2/3.';
+
+/* ---------- shared equation checker ---------- */
+function finish(c,rhs,x){ return c===1?[]:[[ 'x = '+n(rhs)+' ÷ '+par(c)+' = '+n(x), 'divide both sides by '+n(c) ]]; }
+function eqProblem(o){
+  return { prompt:'Solve for x.', display:o.display, input:{type:'number',label:'x ='}, hint:o.hint, steps:o.steps,
+    frame:'The solution is x = '+n(o.x)+'. I checked it by plugging it back in.',
+    check(ans){ const v=parseNum(ans.num); if(isNaN(v)) return {msg:NEEDNUM};
+      if(same(v,o.x)) return {ok:true};
+      for(const t of o.traps||[]) if(t.val!=null && isFinite(t.val) && !same(t.val,o.x) && same(v,t.val)) return {msg:t.msg};
+      return {msg:'Check it: with x = '+n(v)+', the left side is '+n(o.L(v))+' and the right side is '+n(o.R(v))+'. They should be equal.'}; } };
+}
+
+/* ---------- Section 1: equations ---------- */
+const G={2:'½',3:'⅓',4:'¼'};
+function genEq(){
+  const t=ri(0,3); const x=nz(-8,8);
+  if(t===0){ const a=pick([2,3,4,5,6,7,8,9,-2,-3,-4,-5]), b=nz(-12,12), c=a*x+b; const d=lin(a,b)+' = '+n(c);
+    return eqProblem({display:d,x,L:v=>a*v+b,R:()=>c,hint:'Undo the '+(b>0?'adding':'subtracting')+' first, then undo the multiplying.',
+      steps:[[d,''],[coef(a)+' = '+n(c-b),(b>0?'subtract '+b:'add '+(-b))+' on both sides'],...finish(a,c-b,x)],
+      traps:[{val:(c+b)/a,msg:'Careful with the '+(b>0?'+ ':M+' ')+Math.abs(b)+'. To undo it, do the opposite on both sides.'}]}); }
+  if(t===1){ const a=ri(2,5), p=ri(1,4), q=nz(-6,6); let dd; do{dd=ri(1,6)}while(dd===a*p); const e=a*(p*x+q)-dd*x; const d=a+'('+lin(p,q)+') = '+lin(dd,e); const k=a*p-dd;
+    return eqProblem({display:d,x,L:v=>a*(p*v+q),R:v=>dd*v+e,hint:'Distribute the '+a+' to both terms inside the ( ). Then get all the x terms on one side.',
+      steps:[[d,''],[lin(a*p,a*q)+' = '+lin(dd,e),'distribute '+a],[lin(k,a*q)+' = '+n(e),'subtract '+coef(dd)+' from both sides'],[coef(k)+' = '+n(e-a*q),(a*q>0?'subtract '+(a*q):'add '+(-a*q))],...finish(k,e-a*q,x)],
+      traps:[{val:(e-q)/(a*p-dd),msg:'Did you multiply the '+a+' by every term inside the ( )? '+a+' times '+n(q)+' is '+n(a*q)+'.'}]}); }
+  if(t===2){ const c0=ri(1,12), a=ri(2,5), b=nz(-5,5), dv=c0-a*(x+b), k=c0-a*b; const d=c0+' '+M+' '+a+'('+lin(1,b)+') = '+n(dv);
+    const tr=[{val:(c0+a*b-dv)/a,msg:'Distribute the '+M+a+' to both terms inside. '+M+a+' times '+n(b)+' is '+n(-a*b)+'.'}];
+    if(c0!==a) tr.push({val:dv/(c0-a)-b,msg:'Do not subtract '+c0+' '+M+' '+a+' first. The '+a+' is multiplied by the ( ), so distribute first.'});
+    return eqProblem({display:d,x,L:v=>c0-a*(v+b),R:()=>dv,hint:'The '+M+a+' multiplies the ( ). Distribute '+M+a+' first, then combine the plain numbers.',
+      steps:[[d,''],[c0+' '+M+' '+a+'x '+(a*b>0?M+' '+(a*b):'+ '+(-a*b))+' = '+n(dv),'distribute '+M+a],[lin(-a,k)+' = '+n(dv),'combine '+c0+' and '+n(-a*b)],[coef(-a)+' = '+n(dv-k),(k>0?'subtract '+k:'add '+(-k))],...finish(-a,dv-k,x)],traps:tr}); }
+  const kk=pick([2,3,4]), p=ri(1,3); let r; do{r=ri(1,3)}while(r===p); const q=nz(-4,5), e=p*x+q-r*x; const d=G[kk]+'('+lin(kk*p,kk*q)+') = '+lin(r,e);
+  return eqProblem({display:d,x,L:v=>p*v+q,R:v=>r*v+e,hint:'Take '+G[kk]+' of each term inside the ( ) first. Then solve like a normal equation.',
+    steps:[[d,''],[lin(p,q)+' = '+lin(r,e),G[kk]+' of each term'],[lin(p-r,q)+' = '+n(e),'subtract '+coef(r)+' from both sides'],[coef(p-r)+' = '+n(e-q),(q>0?'subtract '+q:'add '+(-q))],...finish(p-r,e-q,x)],
+    traps:[{val:(e-kk*q)/(p-r),msg:'Take '+G[kk]+' of both terms inside the ( ), not just the first one.'}]});
+}
+
+/* ---------- Section 2: special cases & formulas ---------- */
+const FORMULAS=[
+ {f:'V = lwh',v:'w',c:'w = V ÷ (lh)',w:['w = V − lh','w = lh ÷ V','w = Vlh'],s:[['V = lwh',''],['V ÷ (lh) = w','divide both sides by lh']]},
+ {f:'y = mx + b',v:'x',c:'x = (y − b) ÷ m',w:['x = y ÷ m − b','x = (y + b) ÷ m','x = m(y − b)'],s:[['y − b = mx','subtract b'],['(y − b) ÷ m = x','divide by m']]},
+ {f:'d = rt',v:'t',c:'t = d ÷ r',w:['t = r ÷ d','t = d − r','t = dr'],s:[['d = rt',''],['d ÷ r = t','divide both sides by r']]},
+ {f:'P = 2l + 2w',v:'l',c:'l = (P − 2w) ÷ 2',w:['l = P ÷ 2 − 2w','l = (P + 2w) ÷ 2','l = P − w ÷ 2'],s:[['P − 2w = 2l','subtract 2w'],['(P − 2w) ÷ 2 = l','divide by 2']]},
+ {f:'A = ½bh',v:'h',c:'h = 2A ÷ b',w:['h = A ÷ (2b)','h = 2A − b','h = A ÷ b'],s:[['2A = bh','multiply both sides by 2'],['2A ÷ b = h','divide by b']]},
+ {f:'C = 18s + 56',v:'s',c:'s = (C − 56) ÷ 18',w:['s = C ÷ 18 − 56','s = (C + 56) ÷ 18','s = 18(C − 56)'],s:[['C − 56 = 18s','subtract 56'],['(C − 56) ÷ 18 = s','divide by 18']]},
+ {f:'T = 2L + 15',v:'L',c:'L = (T − 15) ÷ 2',w:['L = T ÷ 2 − 15','L = (T + 15) ÷ 2','L = 2(T − 15)'],s:[['T − 15 = 2L','subtract 15'],['(T − 15) ÷ 2 = L','divide by 2']]},
+ {f:'I = Prt',v:'r',c:'r = I ÷ (Pt)',w:['r = Pt ÷ I','r = I − Pt','r = IPt'],s:[['I = Prt',''],['I ÷ (Pt) = r','divide both sides by Pt']]}
+];
+function genSpecial(){
+  if(rng()<0.4){ const F=pick(FORMULAS); const opts=shuffle([F.c,...F.w]); const ci=opts.indexOf(F.c);
+    return {prompt:'Solve the formula '+F.f+' for '+F.v+'.',display:F.f,input:{type:'choice',options:opts},
+      hint:'Work backwards. Undo adding or subtracting first, then undo multiplying by dividing.',steps:[[F.f,''],...F.s],
+      frame:'To get '+F.v+' by itself, '+F.c+'.',
+      check(a){ if(a.sel==null) return {msg:'Pick one answer first.'}; return a.sel===ci?{ok:true}:{msg:'Not that one. Undo the operations in reverse order, and do the same thing to both sides.'}; }};
+  }
+  const kind=pick(['one','none','inf']); const a=ri(2,5), m=ri(1,3), b=nz(-5,5); let c=ri(0,3); if(c>=a*m) c=0;
+  const A=a*m-c, B=a*b; const left=a+'('+lin(m,b)+')'+(c?' '+M+' '+coef(c):'');
+  let rA=A, rB=B; if(kind==='none'){ rB=B+nz(-7,7); } if(kind==='one'){ do{rA=A+pick([1,2,-1,-2])}while(rA===A); rB=B+ri(-6,6); }
+  const right=lin(rA,rB); const swap=rng()<0.3; const d=swap?right+' = '+left:left+' = '+right;
+  const opts=['One solution','No solution','Infinite solutions']; const ci={one:0,none:1,inf:2}[kind];
+  const simp=swap?right+' = '+lin(A,B):lin(A,B)+' = '+right;
+  const steps=[[d,''],[simp,'simplify: distribute'+(c?' and combine the x terms':'')]];
+  if(kind==='one') steps.push(['The x terms are different ('+coef(A)+' and '+coef(rA)+'), so they do not cancel.','exactly one solution']);
+  else steps.push([n(B)+' = '+n(rB),'subtract '+coef(A)+' from both sides'],[kind==='inf'?'True every time.':'This is false.',kind==='inf'?'infinite solutions':'no solution']);
+  return {prompt:'How many solutions does this equation have?',display:d,input:{type:'choice',options:opts},
+    hint:'Simplify both sides first. If the x terms cancel, look at what is left.',steps,
+    frame:kind==='one'?'It has one solution because the x terms do not cancel.':kind==='inf'?'It has infinite solutions because I got '+n(B)+' = '+n(B)+', which is always true.':'It has no solution because I got '+n(B)+' = '+n(rB)+', which is false.',
+    check(x){ if(x.sel==null) return {msg:'Pick one answer first.'}; if(x.sel===ci) return {ok:true};
+      if(x.sel===0) return {msg:'Simplify both sides. The left side becomes '+lin(A,B)+'. Do the x terms cancel?'};
+      if(kind==='one') return {msg:'The x terms do not cancel here ('+coef(A)+' and '+coef(rA)+'). When they do not cancel, there is one answer.'};
+      return {msg:'The x terms cancel. Now look at the numbers left over: is '+n(B)+' = '+n(rB)+' true or false?'}; }};
+}
+
+/* ---------- Section 3: inequalities ---------- */
+const FLIP={'<':'>','>':'<','≤':'≥','≥':'≤'};
+const SHOP=[
+ {who:'The CAD club',fixed:'A filament dryer',fx:'the dryer',unit:'spool of filament',units:'spools',v:'s'},
+ {who:'The robotics team',fixed:'A new nozzle kit',fx:'the nozzle kit',unit:'bottle of resin',units:'bottles',v:'b'},
+ {who:'Maya',fixed:'A print shop membership',fx:'the membership',unit:'large print',units:'prints',v:'p'},
+ {who:'The art class',fixed:'A cutting mat',fx:'the mat',unit:'sheet of acrylic',units:'sheets',v:'a'}
+];
+function genIneq(){
+  if(rng()<0.28){ const C=pick(SHOP), u=ri(8,25), F=ri(20,70), k=ri(4,12), B=F+u*k+ri(0,u-1); const exact=(B-F)/u;
+    return {prompt:C.who+' has $'+B+'. '+C.fixed+' costs $'+F+', and each '+C.unit+' costs $'+u+'. What is the most '+C.units+' they can buy along with '+C.fx+'?',
+      display:'',input:{type:'number',label:C.units+':'},hint:'Let '+C.v+' = number of '+C.units+'. Cost = '+F+' + '+u+C.v+', and it must be ≤ '+B+'.',
+      steps:[['Let '+C.v+' = number of '+C.units+'.',''],[F+' + '+u+C.v+' ≤ '+B,'total cost is at most $'+B],[u+C.v+' ≤ '+(B-F),'subtract '+F],[C.v+' ≤ '+n(exact),'divide by '+u],['At most '+k+' '+C.units+'.','round down: you cannot buy part of one']],
+      frame:'They can buy at most '+k+' '+C.units+'.',
+      check(a){ const v=parseNum(a.num); if(isNaN(v)) return {msg:NEEDNUM}; if(same(v,k)) return {ok:true};
+        if(Math.abs(v-exact)<0.01) return {msg:'You cannot buy part of a '+C.unit.split(' ')[0]+'. Round down to a whole number.'};
+        if(v===Math.floor(B/u)) return {msg:'Do not forget '+C.fx+'. It costs $'+F+' before any '+C.units+'.'};
+        if(v>k) return {msg:'Check it: '+n(v)+' '+C.units+' plus '+C.fx+' cost $'+n(F+u*v)+'. That is more than $'+B+'.'};
+        return {msg:'Check it: '+n(v)+' '+C.units+' plus '+C.fx+' cost $'+n(F+u*v)+'. Is there money left for one more?'}; }};
+  }
+  const a=pick([2,3,4,5,-2,-3,-4,-5]), x0=ri(-7,7), b=nz(-10,10), op=pick(['<','>','≤','≥']), c=a*x0+b;
+  const d=(a<0&&rng()<0.5)?n(b)+' '+M+' '+coef(-a)+' '+op+' '+n(c):lin(a,b)+' '+op+' '+n(c);
+  const flip=a<0, op2=flip?FLIP[op]:op, closed=(op2==='≤'||op2==='≥'), dir=(op2==='<'||op2==='≤')?'left':'right';
+  return {prompt:'Solve, then graph it on the number line. Click a number to place the circle.',display:d,input:{type:'numline'},
+    hint:'Solve it like an equation. If you multiply or divide by a negative number, flip the sign.',
+    steps:[[d,''],[coef(a)+' '+op+' '+n(c-b),(b>0?'subtract '+b:'add '+(-b))+' on both sides'],['x '+op2+' '+n(x0),flip?'divide by '+n(a)+': negative, so FLIP the sign':'divide by '+a+': positive, no flip'],[(closed?'Closed':'Open')+' circle at '+n(x0)+', shade '+dir+'.','']],
+    frame:'The answer is x '+op2+' '+n(x0)+'. '+(flip?'I flipped the sign because I divided by a negative.':'I did not flip the sign.'),
+    check(s){ if(s.p==null) return {msg:'Click the number line to put your circle on a number.'};
+      if(s.closed==null||s.dir==null) return {msg:'Choose open or closed, and choose which way to shade.'};
+      if(s.p!==x0) return {msg:'Your circle is not on the boundary number. Solve '+d.replace(op,'=')+' first to find it.'};
+      if(s.dir!==dir) return {msg:flip?'You divided by a negative number, so the sign flips. Check your shading.':'Check your shading with a test point. Pick a number on your shaded side and plug it in. Is it true?'};
+      if(s.closed!==closed) return {msg:'< and > use an open circle. ≤ and ≥ use a closed circle. What is your final sign?'};
+      return {ok:true}; }};
+}
+
+/* ---------- Section 4: functions ---------- */
+const CTX=[
+ {f:'T',v:'L',m:2,b:15,lo:10,hi:60,about:'the minutes a print takes with L layers',sent:(i,o)=>'A print with '+i+' layers takes '+o+' minutes.',swap:(i,o)=>'A print with '+o+' layers takes '+i+' minutes.',ask:o=>'A print took '+o+' minutes. How many layers did it have?',unit:'layers'},
+ {f:'C',v:'s',m:18,b:56,lo:1,hi:9,about:'the cost in dollars of a dryer plus s spools',sent:(i,o)=>'A dryer plus '+i+' spools costs $'+o+'.',swap:(i,o)=>'A dryer plus '+o+' spools costs $'+i+'.',ask:o=>'The order cost $'+o+'. How many spools were in it?',unit:'spools'},
+ {f:'B',v:'m',m:-4,b:100,lo:1,hi:24,about:'the drone battery percent after m minutes',sent:(i,o)=>'After '+i+' minutes of flying, the battery is at '+o+'%.',swap:(i,o)=>'After '+o+' minutes of flying, the battery is at '+i+'%.',ask:o=>'The battery is at '+o+'%. How many minutes has it flown?',unit:'minutes'},
+ {f:'W',v:'t',m:-60,b:1000,lo:1,hi:15,about:'the grams of filament left after t hours',sent:(i,o)=>'After '+i+' hours, the spool has '+o+' grams left.',swap:(i,o)=>'After '+o+' hours, the spool has '+i+' grams left.',ask:o=>'The spool has '+o+' grams left. How many hours has it printed?',unit:'hours'}
+];
+function valTable(xs,ys){ return '<div class="scroll"><table class="vals"><tr><th>x (input)</th>'+xs.map(v=>'<td>'+n(v)+'</td>').join('')+'</tr><tr><th>y (output)</th>'+ys.map(v=>'<td>'+n(v)+'</td>').join('')+'</tr></table></div>'; }
+function genFunc(){
+  const t=ri(0,2);
+  if(t===0){ const kind=pick(['repIn','repOut','plain','repIn']); let xs=shuffle([-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9]).slice(0,4); let ys=xs.map(()=>ri(-6,12));
+    if(kind==='repOut'){ ys[2]=ys[0]; } if(kind==='repIn'){ xs[3]=xs[1]; do{ys[3]=ri(-6,12)}while(ys[3]===ys[1]); }
+    const pairs=rng()<0.5; const fn=kind!=='repIn';
+    const extra=pairs?'<div class="display">{ '+xs.map((x,i)=>'('+n(x)+', '+n(ys[i])+')').join(', ')+' }</div>':valTable(xs,ys);
+    const why=kind==='repIn'?'The input '+n(xs[1])+' has two outputs, '+n(ys[1])+' and '+n(ys[3])+'. One input can only have one output.':kind==='repOut'?'Each input has exactly one output. Two inputs can share the output '+n(ys[0])+' and it is still a function.':'Each input shows up once, with one output.';
+    return {prompt:'Is this relation a function?',display:'',extra,input:{type:'choice',options:['Yes, it is a function','No, it is not a function']},
+      hint:'Look only at the inputs (x). Does any input show up twice with different outputs?',steps:[[why,'']],
+      frame:fn?'It is a function because each input has exactly one output.':'It is not a function because the input '+n(xs[1])+' has two different outputs.',
+      check(a){ if(a.sel==null) return {msg:'Pick one answer first.'}; if((a.sel===0)===fn) return {ok:true};
+        return {msg:fn?'Repeated outputs are OK. Check the inputs: does any input have two different outputs?':'Look at the inputs again. Is there an input that shows up twice?'}; }};
+  }
+  if(t===1){ const m=nz(-5,5), b=nz(-9,9), ev=rng()<0.5; const f='f(x) = '+lin(m,b);
+    if(ev){ const k=nz(-6,6), ans=m*k+b;
+      return {prompt:'Find f('+n(k)+'). First choose Evaluate or Solve.',display:f,input:{type:'evalsolve'},mode:'Evaluate',
+        hint:'f('+n(k)+') means x = '+n(k)+'. Replace every x with '+par(k)+'.',
+        steps:[['f('+n(k)+') = '+n(m)+'('+n(k)+') '+(b>0?'+ '+b:M+' '+(-b)),'replace x with '+n(k)],['= '+n(m*k)+' '+(b>0?'+ '+b:M+' '+(-b)),'multiply first'],['= '+n(ans),'']],
+        frame:'f('+n(k)+') = '+n(ans)+'. I evaluated because I knew the input.',
+        check(a){ if(!a.mode) return {msg:'First choose Evaluate or Solve.'}; if(a.mode!=='Evaluate') return {msg:'You know the input here (x = '+n(k)+'). Plugging in the input is Evaluate.'};
+          const v=parseNum(a.num); if(isNaN(v)) return {msg:NEEDNUM}; if(same(v,ans)) return {ok:true};
+          if(same(v,(k-b)/m)) return {msg:'You solved for x. But '+n(k)+' is the input, so just plug it in.'};
+          return {msg:'Write it out: '+n(m)+' times '+par(k)+' first, then '+(b>0?'add '+b:'subtract '+(-b))+'.'}; }};
+    }
+    const xs=nz(-7,7), v=m*xs+b;
+    return {prompt:'Find x when f(x) = '+n(v)+'. First choose Evaluate or Solve.',display:f,input:{type:'evalsolve'},mode:'Solve',
+      hint:'You know the output. Set '+lin(m,b)+' = '+n(v)+' and solve for x.',
+      steps:[[lin(m,b)+' = '+n(v),'the output is '+n(v)],[coef(m)+' = '+n(v-b),(b>0?'subtract '+b:'add '+(-b))],...finish(m,v-b,xs)],
+      frame:'x = '+n(xs)+'. I solved because I knew the output.',
+      check(a){ if(!a.mode) return {msg:'First choose Evaluate or Solve.'}; if(a.mode!=='Solve') return {msg:'You know the output here, f(x) = '+n(v)+'. Finding the x that gives it is Solve.'};
+        const w=parseNum(a.num); if(isNaN(w)) return {msg:NEEDNUM}; if(same(w,xs)) return {ok:true};
+        if(same(w,m*v+b)) return {msg:'You plugged '+n(v)+' in for x. But '+n(v)+' is the output. Set '+lin(m,b)+' = '+n(v)+' and solve.'};
+        return {msg:'Check it: f('+n(w)+') = '+n(m*w+b)+', not '+n(v)+'.'}; }};
+  }
+  const C=pick(CTX); let i; do{i=ri(C.lo,C.hi)}while(C.m*i+C.b<0); const o=C.m*i+C.b; const fx=C.f+'('+C.v+') = '+lin(C.m,C.b,C.v);
+  if(rng()<0.5){ const opts=shuffle([C.sent(i,o),C.swap(i,o),C.f+' times '+i+' equals '+o+'.']); const ci=opts.indexOf(C.sent(i,o));
+    return {prompt:fx+' gives '+C.about+'. What does '+C.f+'('+i+') = '+o+' mean?',display:C.f+'('+i+') = '+o,input:{type:'choice',options:opts},
+      hint:'The number inside the ( ) is the input. The number after the = is the output.',steps:[['Input '+C.v+' = '+i+', output = '+o,''],[C.sent(i,o),'']],frame:C.sent(i,o),
+      check(a){ if(a.sel==null) return {msg:'Pick one answer first.'}; if(a.sel===ci) return {ok:true};
+        return {msg:'In '+C.f+'('+i+') = '+o+', the '+i+' goes in (input) and the '+o+' comes out (output). '+C.f+'('+i+') does not mean multiply.'}; }};
+  }
+  return {prompt:fx+' gives '+C.about+'. '+C.ask(o),display:fx,input:{type:'number',label:C.v+' ='},
+    hint:'You know the output ('+o+'). Set '+lin(C.m,C.b,C.v)+' = '+o+' and solve.',
+    steps:[[lin(C.m,C.b,C.v)+' = '+o,'the output is '+o],[coef(C.m,C.v)+' = '+n(o-C.b),(C.b>0?'subtract '+C.b:'add '+(-C.b))],[C.v+' = '+n(o-C.b)+' ÷ '+par(C.m)+' = '+i,'divide by '+n(C.m)]],
+    frame:C.v+' = '+i+' '+C.unit+'. '+C.sent(i,o),
+    check(a){ const v=parseNum(a.num); if(isNaN(v)) return {msg:NEEDNUM}; if(same(v,i)) return {ok:true};
+      if(same(v,C.m*o+C.b)) return {msg:'You plugged '+o+' in as the input. But '+o+' is the output, so solve.'};
+      return {msg:'Check it: '+C.f+'('+n(v)+') = '+n(C.m*v+C.b)+', not '+o+'.'}; }};
+}
+
+/* ---------- graphs ---------- */
+function makeGraph(){
+  for(let tries=0;tries<500;tries++){ let x=ri(-6,-3), y=ri(-3,3); const pts=[[x,y]], dirs=[]; const ns=ri(2,4); let prev=null;
+    for(let i=0;i<ns;i++){ let d; do{d=pick(['up','down','flat','up','down'])}while(d===prev); prev=d; const dx=ri(1,3), dy=d==='up'?ri(1,4):d==='down'?-ri(1,4):0; x+=dx; y+=dy; pts.push([x,y]); dirs.push(d); }
+    if(x>6||x<2) continue; if(pts.some(p=>p[1]>5||p[1]<-5)) continue; if(!dirs.includes('up')||!dirs.includes('down')) continue;
+    return {pts,dirs}; }
+  return {pts:[[-4,1],[-1,4],[2,4],[5,-2]],dirs:['up','flat','down']};
+}
+function graphSVG(g){
+  const s=22, W=14*s+40, H=12*s+40, ox=20+7*s, oy=20+6*s, X=x=>ox+x*s, Y=y=>oy-y*s; let o='<svg class="graph" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Graph of f with points '+g.pts.map(p=>'('+p[0]+', '+p[1]+')').join(', ')+'">';
+  for(let x=-7;x<=7;x++) o+='<line class="'+(x===0?'axis':'grid')+'" x1="'+X(x)+'" y1="'+Y(6)+'" x2="'+X(x)+'" y2="'+Y(-6)+'"/>';
+  for(let y=-6;y<=6;y++) o+='<line class="'+(y===0?'axis':'grid')+'" x1="'+X(-7)+'" y1="'+Y(y)+'" x2="'+X(7)+'" y2="'+Y(y)+'"/>';
+  o+='<polyline class="curve" points="'+g.pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')+'"/>';
+  for(let x=-6;x<=6;x+=2) if(x) o+='<text class="lbl" x="'+X(x)+'" y="'+(oy+15)+'" text-anchor="middle">'+n(x)+'</text>';
+  for(let y=-6;y<=6;y+=2) if(y) o+='<text class="lbl" x="'+(ox-5)+'" y="'+(Y(y)+4)+'" text-anchor="end">'+n(y)+'</text>';
+  o+='<text class="lbl" x="'+(X(7)-4)+'" y="'+(oy-6)+'" text-anchor="end">x</text><text class="lbl" x="'+(ox+6)+'" y="'+(Y(6)+10)+'">y</text>';
+  g.pts.forEach((p,i)=>{ const end=i===0||i===g.pts.length-1; o+='<circle class="'+(end?'dot':'vdot')+'" cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="'+(end?5:3.5)+'"/>'; });
+  return o+'</svg>';
+}
+const iv=(a,b)=>n(a)+' < x < '+n(b);
+function genGraph(){
+  const g=makeGraph(), P=g.pts, xs=P.map(p=>p[0]), ys=P.map(p=>p[1]); const x0=xs[0], xn=xs[xs.length-1], ymin=Math.min(...ys), ymax=Math.max(...ys);
+  const q=pick(['domain','range','max','min','fval','inc','dec','domain','range']); const base={display:'',extra:graphSVG(g)};
+  const W5='Use the graph of f. ';
+  if(q==='domain'||q==='range'){ const D=q==='domain', lo=D?x0:ymin, hi=D?xn:ymax, ol=D?ymin:x0, oh=D?ymax:xn, v=D?'x':'y';
+    return {...base,prompt:W5+'What is the '+q+'? Write it as an inequality.',input:{type:'pair',v},
+      hint:D?'Domain = all the x-values. Read left to right: where does the graph start and stop?':'Range = all the y-values. Read bottom to top: what is the lowest and highest point?',
+      steps:[[D?'Leftmost point: x = '+n(x0)+'. Rightmost point: x = '+n(xn)+'.':'Lowest point: y = '+n(ymin)+'. Highest point: y = '+n(ymax)+'.',''],[(D?'Domain: ':'Range: ')+n(lo)+' ≤ '+v+' ≤ '+n(hi),'']],
+      frame:'The '+q+' is '+n(lo)+' ≤ '+v+' ≤ '+n(hi)+'.',
+      check(a){ const l=parseNum(a.lo), h=parseNum(a.hi); if(isNaN(l)||isNaN(h)) return {msg:'Fill in both boxes with numbers.'};
+        if(same(l,lo)&&same(h,hi)) return {ok:true}; if(same(l,hi)&&same(h,lo)) return {msg:'Put the smaller number on the left.'};
+        if(same(l,ol)&&same(h,oh)&&!(ol===lo&&oh===hi)) return {msg:D?'Those are y-values (that is the range). Domain reads left to right on the x-axis.':'Those are x-values (that is the domain). Range reads bottom to top on the y-axis.'};
+        return {msg:D?'Find the point farthest left and farthest right. Read their x-values.':'Find the lowest and highest points. Read their y-values.'}; }};
+  }
+  if(q==='max'||q==='min'){ const MX=q==='max', val=MX?ymax:ymin, at=P.filter(p=>p[1]===val).map(p=>p[0]); const where=at.length>1?n(at[0])+' ≤ x ≤ '+n(at[at.length-1]):'x = '+n(at[0]);
+    return {...base,prompt:W5+'What is the '+(MX?'maximum':'minimum')+' value of f?',input:{type:'number',label:(MX?'max':'min')+' ='},
+      hint:'The '+(MX?'maximum is the highest':'minimum is the lowest')+' point. Its value is the height: the y-value.',
+      steps:[[(MX?'Highest':'Lowest')+' point: y = '+n(val),'it happens at '+where]],frame:'The '+(MX?'maximum':'minimum')+' is '+n(val)+', at '+where+'.',
+      check(a){ const v=parseNum(a.num); if(isNaN(v)) return {msg:NEEDNUM}; if(same(v,val)) return {ok:true};
+        if(at.some(x=>same(v,x))) return {msg:'That is where it happens (an x-value). The '+(MX?'maximum':'minimum')+' is the height: the y-value.'};
+        if(same(v,MX?ymin:ymax)) return {msg:'That is the '+(MX?'lowest':'highest')+' point. Look for the '+(MX?'highest':'lowest')+'.'};
+        return {msg:'Find the '+(MX?'highest':'lowest')+' point on the graph, then read across to the y-axis.'}; }};
+  }
+  if(q==='fval'){ const p=pick(P);
+    return {...base,prompt:W5+'Find f('+n(p[0])+').',input:{type:'number',label:'f('+n(p[0])+') ='},hint:'Go to x = '+n(p[0])+' on the x-axis. Move up or down to the graph. Read the height.',
+      steps:[['At x = '+n(p[0])+', the graph is at y = '+n(p[1])+'.',''],['f('+n(p[0])+') = '+n(p[1]),'']],frame:'f('+n(p[0])+') = '+n(p[1])+'. The point ('+n(p[0])+', '+n(p[1])+') is on the graph.',
+      check(a){ const v=parseNum(a.num); if(isNaN(v)) return {msg:NEEDNUM}; if(same(v,p[1])) return {ok:true};
+        if(same(v,p[0])) return {msg:'That is the input. f('+n(p[0])+') asks for the output: the height of the graph at x = '+n(p[0])+'.'};
+        return {msg:'Start at x = '+n(p[0])+' on the x-axis, go straight up or down to the graph, then read the y-value.'}; }};
+  }
+  const want=q==='inc'?'up':'down', other=q==='inc'?'down':'up';
+  const segs=d=>g.dirs.map((dd,i)=>dd===d?[P[i],P[i+1]]:null).filter(Boolean);
+  const correct=segs(want).map(s=>iv(s[0][0],s[1][0])).join(' and ');
+  const wrongY=segs(want).map(s=>iv(Math.min(s[0][1],s[1][1]),Math.max(s[0][1],s[1][1]))).join(' and ');
+  const wrongO=segs(other).map(s=>iv(s[0][0],s[1][0])).join(' and ');
+  let opts=[correct]; [wrongY,wrongO,iv(x0,xn)].forEach(o=>{ if(o&&!opts.includes(o)) opts.push(o); });
+  let sh=1; while(opts.length<4){ const s0=segs(want)[0]; const o=iv(s0[0][0]-sh,s0[1][0]+sh); if(!opts.includes(o)) opts.push(o); sh++; }
+  opts=shuffle(opts); const ci=opts.indexOf(correct), yi=opts.indexOf(wrongY);
+  const word=q==='inc'?'increasing':'decreasing';
+  return {...base,prompt:W5+'Where is f '+word+'?',input:{type:'choice',options:opts},
+    hint:word[0].toUpperCase()+word.slice(1)+' means the graph goes '+(q==='inc'?'up':'down')+' as you move right. Write the interval with x-values.',
+    steps:[['The graph goes '+(q==='inc'?'up':'down')+' from left to right on '+correct+'.','use the x-values at the ends of those pieces']],frame:'f is '+word+' on '+correct+'.',
+    check(a){ if(a.sel==null) return {msg:'Pick one answer first.'}; if(a.sel===ci) return {ok:true};
+      if(a.sel===yi) return {msg:'Those numbers are y-values. Intervals use x-values: read left to right along the x-axis.'};
+      return {msg:'Trace the graph from left to right with your finger. Where is it going '+(q==='inc'?'up':'down')+'?'}; }};
+}
+
+/* ---------- Section 6: rate of change ---------- */
+const RC=[
+ {intro:'A spool of filament is weighed during a long print.',inH:'t (hours)',outH:'W (grams)',start:1000,step:[1,3],r:()=>-10*ri(4,8),unit:'grams per hour',recip:'hours per gram',others:['grams','hours'],noun:'weight',inW:'hours'},
+ {intro:'A nozzle cools down after a print.',inH:'t (minutes)',outH:'T (°C)',start:220,step:[1,3],r:()=>-ri(3,12),unit:'°C per minute',recip:'minutes per °C',others:['°C','minutes'],noun:'temperature',inW:'minutes'},
+ {intro:'A print shop tracks its profit.',inH:'n (prints)',outH:'P (dollars)',start:0,step:[2,4],r:()=>pick([ri(2,10),ri(2,10),-ri(2,6)]),unit:'dollars per print',recip:'prints per dollar',others:['dollars','prints'],noun:'profit',inW:'prints'},
+ {intro:'A drone flies until its battery runs low.',inH:'m (minutes)',outH:'B (percent)',start:100,step:[1,4],r:()=>-ri(2,5),unit:'percent per minute',recip:'minutes per percent',others:['percent','minutes'],noun:'battery',inW:'minutes'},
+ {intro:'A printer builds a tall part one layer at a time.',inH:'t (minutes)',outH:'L (layers)',start:0,step:[2,5],r:()=>ri(2,6),unit:'layers per minute',recip:'minutes per layer',others:['layers','minutes'],noun:'layer count',inW:'minutes'}
+];
+function rateCheck(dy,dx,ans,unitOk,extraUnit){
+  return function(a){ const v=parseNum(a.num); if(isNaN(v)) return {msg:NEEDNUM};
+    const okN=same(v,dy/dx);
+    if(okN&&(unitOk===undefined||a.unit===unitOk)) return {ok:true};
+    if(okN) return {msg:a.unit?'Your number is right. Check the units: output units per input unit.':'Your number is right. Now pick the units.'};
+    if(dy!==0&&same(v,dx/dy)) return {msg:'You put the input change on top. Output change goes on top: (change in output) ÷ (change in input).'};
+    if(dy!==0&&same(v,-dy/dx)) return {msg:'Check the sign. The output goes '+(dy<0?'down':'up')+', so the rate is '+(dy<0?'negative':'positive')+'.'};
+    return {msg:'Find the change in output ('+(extraUnit||'top')+') and the change in input, then divide output ÷ input.'}; };
+}
+function genRate(){
+  const t=pick(['table','table','graph','values']);
+  if(t==='table'){ const C=pick(RC); const ins=[0], outs=[C.start]; for(let i=0;i<3;i++){ const dx=ri(C.step[0],C.step[1]); ins.push(ins[i]+dx); outs.push(outs[i]+C.r()*dx); }
+    if(outs.some(o=>o<0)) return genRate(); let i=ri(0,2), j=ri(i+1,3); const dy=outs[j]-outs[i], dx=ins[j]-ins[i], ans=frac(dy,dx);
+    const extra='<div class="scroll"><table class="vals"><tr><th>'+C.inH+'</th>'+ins.map(v=>'<td>'+n(v)+'</td>').join('')+'</tr><tr><th>'+C.outH+'</th>'+outs.map(v=>'<td>'+n(v)+'</td>').join('')+'</tr></table></div>';
+    const units=shuffle([C.unit,C.recip,...C.others]);
+    return {prompt:C.intro+' Find the average rate of change from '+C.inH.split(' ')[0]+' = '+ins[i]+' to '+C.inH.split(' ')[0]+' = '+ins[j]+'. Include units.',display:'',extra,input:{type:'numunit',units},
+      hint:'Rate = (change in '+C.outH.split(' ')[0]+') ÷ (change in '+C.inH.split(' ')[0]+'). Subtract end minus start on both.',
+      steps:[['Change in output: '+n(outs[j])+' '+M+' '+par(outs[i])+' = '+n(dy),''],['Change in input: '+ins[j]+' '+M+' '+ins[i]+' = '+dx,''],['Rate = '+n(dy)+' ÷ '+dx+' = '+ans+' '+C.unit,'']],
+      frame:'From '+ins[i]+' to '+ins[j]+' '+C.inW+', the '+C.noun+' changes by '+ans+' '+C.unit+'.',
+      check:rateCheck(dy,dx,ans,C.unit,C.outH.split(' ')[0])};
+  }
+  if(t==='graph'){ const g=makeGraph(), P=g.pts; const i=ri(0,P.length-2), j=ri(i+1,P.length-1); const dy=P[j][1]-P[i][1], dx=P[j][0]-P[i][0], ans=frac(dy,dx);
+    return {prompt:'Use the graph of f. Find the average rate of change from x = '+n(P[i][0])+' to x = '+n(P[j][0])+'.',display:'',extra:graphSVG(g),input:{type:'number',label:'rate ='},
+      hint:'Read the two points: ('+n(P[i][0])+', ?) and ('+n(P[j][0])+', ?). Then rate = (change in y) ÷ (change in x).',
+      steps:[['Points: ('+n(P[i][0])+', '+n(P[i][1])+') and ('+n(P[j][0])+', '+n(P[j][1])+')',''],['Change in y: '+n(P[j][1])+' '+M+' '+par(P[i][1])+' = '+n(dy),''],['Change in x: '+n(P[j][0])+' '+M+' '+par(P[i][0])+' = '+n(dx),''],['Rate = '+n(dy)+' ÷ '+n(dx)+' = '+ans,'']],
+      frame:'From x = '+n(P[i][0])+' to x = '+n(P[j][0])+', f changes by '+ans+' per 1 unit of x.',check:rateCheck(dy,dx,ans,undefined,'y')};
+  }
+  const a=ri(-4,3), b=a+ri(2,6), p=ri(-12,15), q=ri(-12,15); const dy=q-p, dx=b-a, ans=frac(dy,dx);
+  return {prompt:'A function has f('+n(a)+') = '+n(p)+' and f('+n(b)+') = '+n(q)+'. Find the average rate of change from x = '+n(a)+' to x = '+n(b)+'.',display:'f('+n(a)+') = '+n(p)+'   f('+n(b)+') = '+n(q),input:{type:'number',label:'rate ='},
+    hint:'The outputs are '+n(p)+' and '+n(q)+'. The inputs are '+n(a)+' and '+n(b)+'. Rate = (output change) ÷ (input change).',
+    steps:[['Change in output: '+n(q)+' '+M+' '+par(p)+' = '+n(dy),''],['Change in input: '+n(b)+' '+M+' '+par(a)+' = '+dx,''],['Rate = '+n(dy)+' ÷ '+dx+' = '+ans,'']],
+    frame:'The average rate of change from x = '+n(a)+' to x = '+n(b)+' is '+ans+'.',check:rateCheck(dy,dx,ans,undefined,'f(x)')};
+}
+
+/* ---------- skills ---------- */
+const SKILLS=[
+ {id:1,name:'Solving equations',tag:'equations',ex:'3(2x − 5) = 4x + 9',words:'<b>distribute</b>: multiply the outside number by every term inside the ( )',gen:genEq},
+ {id:2,name:'Special cases & formulas',tag:'equations',ex:'No solution? Solve V = lwh for w',words:'<b>no solution</b>: no number works · <b>infinite solutions</b>: every number works',gen:genSpecial},
+ {id:3,name:'Inequalities',tag:'inequalities',ex:'10 − 3x > 19, graph it',words:'<b>flip</b>: dividing by a negative turns &lt; into &gt; · <b>open ○</b> for &lt; &gt;, <b>closed ●</b> for ≤ ≥',gen:genIneq},
+ {id:4,name:'Functions',tag:'functions',ex:'Evaluate f(4) or solve f(x) = 20',words:'<b>evaluate</b>: you know x, find f(x) · <b>solve</b>: you know f(x), find x',gen:genFunc},
+ {id:5,name:'Reading a graph',tag:'functions',ex:'Domain, range, max, min, intervals',words:'<b>domain</b>: x-values, left to right · <b>range</b>: y-values, bottom to top',gen:genGraph},
+ {id:6,name:'Rate of change',tag:'rate',ex:'Grams per hour from a table',words:'<b>rate of change</b> = change in output ÷ change in input, with units',gen:genRate}
+];
+const SK=id=>SKILLS.find(s=>s.id===id);
+const cache={};
+function problemFor(cur){ const key=cur.skill+':'+cur.seed; if(!cache[key]){ rng=mulberry32(cur.seed); try{ cache[key]=SK(cur.skill).gen(); } finally { rng=Math.random; } } return cache[key]; }
+
+/* ---------- printer ---------- */
+const TARGET=20;
+const MODELS=[
+ {name:'Calibration cube',w:()=>0.56},
+ {name:'Rocket',w:t=>t<0.16?0.74-t*1.6:t<0.72?0.34:Math.max(0.04,0.34*(1-(t-0.72)/0.28))},
+ {name:'Vase',w:t=>0.30+0.24*Math.sin(Math.PI*(0.1+t*0.95))+(t>0.9?0.08:0)},
+ {name:'Chess pawn',w:t=>t<0.12?0.74:t<0.2?0.52:t<0.6?0.42-0.2*((t-0.2)/0.4):t<0.67?0.4:Math.max(0.06,0.34*Math.sqrt(Math.max(0,1-((t-0.835)/0.17)**2)))},
+ {name:'Lighthouse',w:t=>t<0.8?0.5-0.18*t:t<0.86?0.48:0.3},
+ {name:'Phone stand',w:t=>t<0.3?0.78:t<0.9?0.78-0.5*((t-0.3)/0.6):0.24}
+];
+const FIL=['--fil1','--fil2','--fil3','--fil4','--fil5'];
+function cssv(k){ return getComputedStyle(document.documentElement).getPropertyValue(k).trim()||'#888'; }
+let anim=null;
+function drawPrinter(cv,printNo,layers,sweep){
+  if(!cv) return; const r=cv.getBoundingClientRect(); if(!r.width) return; const dpr=window.devicePixelRatio||1;
+  cv.width=Math.round(r.width*dpr); cv.height=Math.round(r.height*dpr); const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
+  const W=r.width,H=r.height; c.clearRect(0,0,W,H);
+  const model=MODELS[printNo%MODELS.length], col=cssv(FIL[printNo%FIL.length]);
+  const plateH=Math.max(8,H*0.05), plateY=H-plateH-6, maxH=H*0.74, lh=maxH/TARGET, mw=Math.min(W*0.82,maxH*1.15), cx=W/2;
+  c.fillStyle=cssv('--plate'); c.fillRect(W*0.06,plateY,W*0.88,plateH);
+  c.fillStyle=cssv('--plate-hi'); c.fillRect(W*0.06,plateY,W*0.88,2);
+  c.setLineDash([3,3]); c.strokeStyle=cssv('--ghost'); c.lineWidth=1;
+  for(let i=layers;i<TARGET;i++){ const w=model.w((i+0.5)/TARGET)*mw, y=plateY-(i+1)*lh; c.strokeRect(cx-w/2,y,w,lh); }
+  c.setLineDash([]);
+  for(let i=0;i<layers;i++){ const w=model.w((i+0.5)/TARGET)*mw, y=plateY-(i+1)*lh; c.fillStyle=col; c.globalAlpha=i%2?0.86:1; c.fillRect(cx-w/2,y,w,lh-0.6); }
+  c.globalAlpha=1;
+  const topY=plateY-layers*lh; let nx=cx;
+  if(sweep!=null&&layers>0){ const w=model.w((layers-0.5)/TARGET)*mw; nx=cx-w/2+w*sweep; }
+  const ny=topY-4; c.fillStyle=cssv('--muted'); c.fillRect(nx-9,ny-20,18,12); c.beginPath(); c.moveTo(nx-6,ny-8); c.lineTo(nx+6,ny-8); c.lineTo(nx,ny); c.closePath(); c.fill();
+  c.fillStyle=cssv('--line'); c.fillRect(0,ny-16,W,3);
+}
+function animatePrint(){
+  const cv=document.getElementById('printer'); if(!cv) return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ drawPrinter(cv,S.printNo,S.layerInPrint); return; }
+  cancelAnimationFrame(anim); const t0=performance.now();
+  const step=now=>{ const k=Math.min(1,(now-t0)/700); drawPrinter(document.getElementById('printer'),S.printNo,S.layerInPrint,k<1?(Math.sin(k*Math.PI*3)+1)/2:null); if(k<1) anim=requestAnimationFrame(step); };
+  anim=requestAnimationFrame(step);
+}
+
+/* ---------- state ---------- */
+const KEY='layerup-v1';
+function fresh(){ return {screen:'home',mode:null,skills:[],team:'',members:[],minutes:10,endAt:null,layers:0,printNo:0,layerInPrint:0,done:[],streak:0,best:0,stats:{},count:0,cur:null,lastSkill:null,form:{team:'',m:['','',''],minutes:10,skills:[1,2,3,4,5,6]}}; }
+let S=(function(){ try{ const raw=localStorage.getItem(KEY); if(raw){ const o=JSON.parse(raw); if(o&&o.form) return Object.assign(fresh(),o,{screen:'home'}); } }catch(e){} return fresh(); })();
+if(window.claude&&window.claude.hot&&window.claude.hot.data&&window.claude.hot.data.form) S=Object.assign(fresh(),window.claude.hot.data);
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+try{ window.claude?.hot?.snapshot?.(()=>S); }catch(e){}
+const inProgress=()=>S.mode&&S.count>0&&S.screen!=='report';
+
+function stat(id){ return S.stats[id]||(S.stats[id]={tried:0,correct:0,first:0}); }
+function startPractice(ids){ const f=S.form; S=Object.assign(fresh(),{form:f,mode:'practice',skills:ids,screen:'play'}); next(); }
+function startTeam(){ const f=S.form; const mem=f.m.map(s=>s.trim()).filter(Boolean); const sk=f.skills.length?f.skills.slice():[1,2,3,4,5,6];
+  tick.shown=false; S=Object.assign(fresh(),{form:f,mode:'team',team:f.team.trim()||'Team',members:mem,minutes:f.minutes,skills:sk,screen:'play',endAt:f.minutes?Date.now()+f.minutes*60000:null}); next(); }
+function next(){
+  if(S.mode==='team'&&S.endAt&&Date.now()>=S.endAt&&S.count>0){ S.screen='report'; save(); render(); return; }
+  let pool=S.skills.length>1?S.skills.filter(s=>s!==S.lastSkill):S.skills; const sk=pool[Math.floor(Math.random()*pool.length)];
+  S.lastSkill=sk; S.count++; S.cur={skill:sk,seed:Math.floor(Math.random()*2**31),tries:0,hint:false,status:'open',msg:null,ui:{}}; save(); render(true);
+}
+function award(k){ for(let i=0;i<k;i++){ S.layers++; S.layerInPrint++; if(S.layerInPrint>=TARGET){ S.done.push(MODELS[S.printNo%MODELS.length].name); S.printNo++; S.layerInPrint=0; toast('Print finished: '+S.done[S.done.length-1]+'! Starting a new one.'); } } }
+function submit(){
+  const c=S.cur; if(!c||c.status!=='open') return; const P=problemFor(c); const ui=c.ui;
+  const ans={num:ui.num,lo:ui.lo,hi:ui.hi,sel:ui.sel,unit:ui.unit,mode:ui.mode,p:ui.p,closed:ui.closed,dir:ui.dir};
+  const res=P.check(ans);
+  if(res.ok){ const first=c.tries===0&&!c.hint; let k=first?2:1; const st=stat(c.skill); st.tried++; st.correct++; if(first){st.first++; S.streak++; if(S.streak%3===0){k++; toast(S.streak+' in a row! Bonus layer.');} } else S.streak=0;
+    S.best=Math.max(S.best,S.streak); c.status='solved'; c.earned=k; award(k); save(); render(); animatePrint(); return; }
+  if(!res.counted) c.tries++;
+  if(res.msg===NEEDNUM||/^(Pick one|Fill in both|Click the number|Choose open|First choose)/.test(res.msg)) c.tries--;
+  c.msg=res.msg;
+  if(c.tries>=2){ c.status='failed'; const st=stat(c.skill); st.tried++; S.streak=0; }
+  save(); render();
+}
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>{el.hidden=true},2600); }
+
+/* ---------- views ---------- */
+const app=document.getElementById('app');
+const logo='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="20" width="20" height="3" rx="1" fill="var(--plate)"/><rect x="6" y="15" width="14" height="4" fill="var(--fil1)"/><rect x="7" y="10" width="12" height="4" fill="var(--fil1)" opacity=".85"/><rect x="8" y="5" width="10" height="4" fill="var(--fil1)" opacity=".7"/></svg>';
+function fmtTime(ms){ ms=Math.max(0,ms); const s=Math.ceil(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function header(){
+  let mid='';
+  if(S.screen==='play'){
+    const lab=S.mode==='team'?esc(S.team):(S.skills.length>1?'Mixed practice':'Practice · Section '+S.skills[0]);
+    mid='<span class="pill">'+lab+'</span>';
+    if(S.endAt){ const left=S.endAt-Date.now(); mid+='<span class="pill time'+(left<60000?' low':'')+'" id="clock">'+(left>0?fmtTime(left):'Time')+'</span>'; }
+    mid+='<span class="pill layers">'+S.layers+' layers</span>';
+  }
+  const right=S.screen==='play'?'<button class="btn small ghost" data-act="report">'+(S.mode==='team'?'End round':'See my report')+'</button>':'';
+  return '<header class="bar"><div class="wrap"><button class="brand" data-act="home" aria-label="Layer Up home">'+logo+'Layer Up</button>'+mid+'<span class="spacer"></span>'+right+'</div></header>';
+}
+function homeView(){
+  const f=S.form;
+  const resume=inProgress()?'<div class="resume"><span><b>Round in progress</b> · '+(S.mode==='team'?esc(S.team):'Practice')+', '+S.layers+' layers so far.</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small primary" data-act="resume">Resume</button><button class="btn small" data-act="report">See report</button></span></div>':'';
+  const mins=[8,10,12,15,0].map(m=>'<button type="button" data-act="mins" data-v="'+m+'" aria-pressed="'+(f.minutes===m)+'">'+(m?m+' min':'No timer')+'</button>').join('');
+  const checks=SKILLS.map(s=>'<label><input type="checkbox" data-act="skillchk" data-v="'+s.id+'" '+(f.skills.includes(s.id)?'checked':'')+'> '+s.id+'. '+s.name+'</label>').join('');
+  const tiles=SKILLS.map(s=>'<button class="tile" data-act="practice" data-v="'+s.id+'"><span class="num">SECTION '+s.id+'</span><span class="t">'+s.name+'</span><span class="ex">'+esc(s.ex)+'</span></button>').join('');
+  return header()+'<main class="wrap">'+resume+
+  '<section class="hero"><div><span class="eyebrow">Midterm review · Units 1 and 2</span><h1>Every right answer prints a layer.</h1><p>Practice the six skills from your review packet. Get it right on the first try for 2 layers. Three in a row earns a bonus layer. Fill 20 layers to finish a print.</p></div><canvas id="heroPrint" width="150" height="130" aria-hidden="true"></canvas></section>'+
+  '<div class="home-grid"><section class="panel" aria-labelledby="tm"><h2 id="tm">Team challenge</h2><p class="sub">Your group shares one screen. Roles rotate every problem.</p>'+
+  '<div class="field"><label for="f-team">Team name</label><input type="text" id="f-team" data-k="team" maxlength="24" placeholder="e.g. The Nozzles" value="'+esc(f.team)+'"></div>'+
+  '<div class="field"><span class="legend">Names (optional, for the roles)</span><div class="names">'+[0,1,2].map(i=>'<input type="text" id="f-m'+i+'" data-k="m'+i+'" maxlength="16" aria-label="Student '+(i+1)+' name" placeholder="Student '+(i+1)+'" value="'+esc(f.m[i])+'">').join('')+'</div></div>'+
+  '<div class="field"><span class="legend">Round length</span><div class="seg">'+mins+'</div></div>'+
+  '<div class="field"><span class="legend">Sections in the mix</span><div class="checks">'+checks+'</div></div>'+
+  '<button class="btn primary" data-act="team" style="width:100%">Start the round</button></section>'+
+  '<section class="panel" aria-labelledby="pr"><h2 id="pr">Practice one skill</h2><p class="sub">Start with the sections you starred as your lowest.</p><div class="tiles">'+tiles+
+  '<button class="tile mixed" data-act="practice" data-v="all"><span><span class="t">Mixed practice</span><br><span class="ex">All six sections, like the real exam</span></span><span aria-hidden="true">→</span></button></div></section></div>'+
+  '<ul class="howto"><li><b>Engineer</b>types the answer.</li><li><b>Narrator</b>says the answer out loud as a full sentence.</li><li><b>Checker</b>checks the work before anyone presses Check.</li></ul>'+
+  '</main>';
+}
+function rolesView(){
+  if(S.mode!=='team') return '';
+  const m=S.members; if(!m.length) return '<div class="roles"><span class="role"><b>Rotate</b>Engineer types · Narrator says it · Checker checks</span></div>';
+  const i=S.count-1, at=k=>m[(i+k)%m.length];
+  const rs=m.length===1?[['Everything',at(0)]]:m.length===2?[['Engineer',at(0)],['Narrator + Checker',at(1)]]:[['Engineer',at(0)],['Narrator',at(1)],['Checker',at(2)]];
+  return '<div class="roles">'+rs.map(r=>'<span class="role"><b>'+r[0]+'</b>'+esc(r[1])+'</span>').join('')+'</div>';
+}
+function inputView(P,c){
+  const dis=c.status!=='open'?' disabled':''; const ui=c.ui; const t=P.input.type;
+  if(t==='number') return '<div class="answer"><label class="lab" for="a-num">'+esc(P.input.label)+'</label><input type="text" id="a-num" data-k="num" autocomplete="off" spellcheck="false" value="'+esc(ui.num||'')+'"'+dis+'></div>';
+  if(t==='pair') return '<div class="answer"><input type="text" id="a-lo" data-k="lo" aria-label="smallest value" autocomplete="off" value="'+esc(ui.lo||'')+'"'+dis+'><span class="lab">≤ '+P.input.v+' ≤</span><input type="text" id="a-hi" data-k="hi" aria-label="largest value" autocomplete="off" value="'+esc(ui.hi||'')+'"'+dis+'></div>';
+  if(t==='numunit') return '<div class="answer"><label class="lab" for="a-num">rate =</label><input type="text" id="a-num" data-k="num" autocomplete="off" value="'+esc(ui.num||'')+'"'+dis+'><select id="a-unit" data-k="unit" aria-label="units"'+dis+'><option value="">choose units</option>'+P.input.units.map(u=>'<option'+(ui.unit===u?' selected':'')+'>'+esc(u)+'</option>').join('')+'</select></div>';
+  if(t==='choice') return '<div class="choices" role="group">'+P.input.options.map((o,i)=>'<button class="choice" data-act="sel" data-v="'+i+'" aria-pressed="'+(ui.sel===i)+'"'+dis+'>'+esc(o)+'</button>').join('')+'</div>';
+  if(t==='evalsolve') return '<div class="seg" style="margin:6px 0">'+['Evaluate','Solve'].map(m=>'<button type="button" data-act="mode" data-v="'+m+'" aria-pressed="'+(ui.mode===m)+'"'+dis+'>'+m+'</button>').join('')+'</div><div class="answer"><label class="lab" for="a-num">Answer:</label><input type="text" id="a-num" data-k="num" autocomplete="off" value="'+esc(ui.num||'')+'"'+dis+'></div>';
+  if(t==='numline'){ const px=v=>20+(v+10)*21; let s='<svg class="nl" viewBox="0 0 460 70" role="group" aria-label="Number line from −10 to 10">';
+    s+='<line class="base" x1="8" y1="30" x2="452" y2="30"/><polygon points="2,30 12,25 12,35" fill="var(--ink)"/><polygon points="458,30 448,25 448,35" fill="var(--ink)"/>';
+    if(ui.p!=null&&ui.dir){ const x=px(ui.p), e=ui.dir==='left'?16:444; s+='<line class="shade" x1="'+x+'" y1="30" x2="'+e+'" y2="30"/><polygon class="arrow" points="'+(ui.dir==='left'?'4,30 16,22 16,38':'456,30 444,22 444,38')+'"/>'; }
+    for(let v=-10;v<=10;v++){ s+='<line class="tick" x1="'+px(v)+'" y1="23" x2="'+px(v)+'" y2="37"/>'; if(v%2===0||v===ui.p) s+='<text x="'+px(v)+'" y="56"'+(v===ui.p?' style="font-weight:700"':'')+'>'+n(v)+'</text>'; }
+    if(ui.p!=null) s+='<circle class="'+(ui.closed?'closed':'open')+'" cx="'+px(ui.p)+'" cy="30" r="7.5"/>';
+    if(c.status==='open') for(let v=-10;v<=10;v++) s+='<rect class="hit" data-act="nl" data-v="'+v+'" x="'+(px(v)-10.5)+'" y="8" width="21" height="54" rx="4"><title>'+n(v)+'</title></rect>';
+    s+='</svg>';
+    return s+'<div class="nlctl"><span class="legend">Circle</span><div class="seg">'+[['open','○ Open',false],['closed','● Closed',true]].map(b=>'<button type="button" data-act="circ" data-v="'+b[0]+'" aria-pressed="'+(ui.closed===b[2])+'"'+dis+'>'+b[1]+'</button>').join('')+'</div><span class="legend">Shade</span><div class="seg">'+[['left','← Left'],['right','Right →']].map(b=>'<button type="button" data-act="dir" data-v="'+b[0]+'" aria-pressed="'+(ui.dir===b[0])+'"'+dis+'>'+b[1]+'</button>').join('')+'</div></div>'+(ui.p!=null?'<p class="score-rule" style="margin:6px 0 0">Circle at '+n(ui.p)+'. Click another number to move it.</p>':''); }
+  return '';
+}
+function stepsView(P){ return '<ol class="steps">'+P.steps.map(s=>'<li><span class="e">'+esc(s[0])+'</span>'+(s[1]?'<span class="n">'+esc(s[1])+'</span>':'')+'</li>').join('')+'</ol>'; }
+function playView(){
+  const c=S.cur, P=problemFor(c), sk=SK(c.skill);
+  const timeUp=S.endAt&&Date.now()>=S.endAt;
+  let fb='';
+  if(c.status==='solved') fb='<div class="fb good" role="status"><div class="h">Correct · +'+c.earned+' layer'+(c.earned>1?'s':'')+'</div>'+(S.mode==='team'?'Narrator, say it out loud:':'Say it as a sentence:')+'<div class="frame">'+esc(P.frame)+'</div></div>';
+  else if(c.status==='failed') fb='<div class="fb bad" role="status"><div class="h">Here is how it works</div>'+esc(c.msg||'')+stepsView(P)+'<div class="frame">'+esc(P.frame)+'</div></div>';
+  else if(c.msg) fb='<div class="fb bad" role="status"><div class="h">Not yet · one more try</div>'+esc(c.msg)+'</div>';
+  if(c.status==='open'&&c.hint) fb='<div class="fb hint"><div class="h">Hint</div>'+esc(P.hint)+'</div>'+fb;
+  const acts=c.status==='open'?'<button class="btn primary" data-act="check">Check</button>'+(c.hint?'':'<button class="btn" data-act="hint">Hint (1 layer max)</button>'):'<button class="btn primary" data-act="next" id="nextBtn">'+(timeUp&&S.mode==='team'?'See our report':'Next problem')+'</button>';
+  const st=Object.values(S.stats); const tried=st.reduce((a,b)=>a+b.tried,0), cor=st.reduce((a,b)=>a+b.correct,0), first=st.reduce((a,b)=>a+b.first,0);
+  const model=MODELS[S.printNo%MODELS.length];
+  return header()+'<main class="wrap"><div class="play"><div style="min-width:0">'+
+   (timeUp&&S.mode==='team'?'<div class="banner">Time is up. Finish this problem, then see your report.</div>':'')+rolesView()+
+   '<article class="card"><div class="qhead"><span class="eyebrow">Section '+sk.id+' · '+sk.name+'</span><span class="eyebrow">Problem '+S.count+'</span></div>'+
+   '<p class="prompt">'+esc(P.prompt)+'</p>'+(P.display?'<div class="display">'+esc(P.display)+'</div>':'')+(P.extra||'')+
+   inputView(P,c)+'<div class="actions">'+acts+'</div>'+fb+'<div class="words">Word bank: '+sk.words+'</div></article></div>'+
+   '<aside class="side"><div class="printer"><canvas id="printer" aria-label="3D print progress: '+S.layerInPrint+' of '+TARGET+' layers"></canvas><div><div class="pmeta"><span class="nm">'+model.name+'</span><span class="ct">'+S.layerInPrint+' / '+TARGET+'</span></div><div class="prog"><i style="width:'+(S.layerInPrint/TARGET*100)+'%"></i></div>'+
+   (S.done.length?'<div class="shelf">'+S.done.map(d=>'<span>✓ '+esc(d)+'</span>').join('')+'</div>':'<p class="score-rule" style="margin:8px 0 0">First try = 2 layers. With a hint or second try = 1. Three first-tries in a row = bonus layer.</p>')+'</div></div>'+
+   '<div class="mini"><div><b>'+cor+'/'+tried+'</b><span>solved</span></div><div><b>'+first+'</b><span>first try</span></div><div><b>'+S.streak+'</b><span>streak</span></div></div></aside></div></main>';
+}
+function reportView(){
+  const st=SKILLS.map(s=>({s,v:S.stats[s.id]||{tried:0,correct:0,first:0}}));
+  const tried=st.reduce((a,b)=>a+b.v.tried,0), cor=st.reduce((a,b)=>a+b.v.correct,0), first=st.reduce((a,b)=>a+b.v.first,0);
+  const weak=st.filter(x=>x.v.tried>0&&x.v.correct/x.v.tried<0.7);
+  const tags=[...new Set(weak.map(x=>x.s.tag))];
+  const rows=st.filter(x=>x.v.tried>0).map(x=>{ const p=Math.round(x.v.correct/x.v.tried*100); const low=p<70; return '<div class="skrow"><span><b>'+x.s.id+'. '+x.s.name+'</b>'+(low?'<span class="flag">practice</span>':'')+'</span><div class="bar2" aria-hidden="true"><i class="'+(low?'lowv':'')+'" style="width:'+p+'%"></i></div><span class="v">'+x.v.correct+' of '+x.v.tried+'</span></div>'; }).join('')||'<p class="sub">No problems finished yet.</p>';
+  const who=S.mode==='team'?esc(S.team)+(S.members.length?' · '+S.members.map(esc).join(', '):''):'Practice';
+  return header()+'<main class="wrap report"><span class="eyebrow">Round report</span><h1>'+who+'</h1>'+
+   '<div class="bigs"><div><b>'+S.layers+'</b><span>layers printed</span></div><div><b>'+S.done.length+'</b><span>prints finished</span></div><div><b>'+cor+'/'+tried+'</b><span>problems solved</span></div><div><b>'+S.best+'</b><span>best streak</span></div></div>'+
+   '<section class="panel"><h2>By section</h2>'+rows+'</section>'+
+   '<section class="panel next"><h2>What to study before Wednesday</h2>'+(weak.length?'<ul>'+weak.map(x=>'<li>Section '+x.s.id+': '+x.s.name+'. Redo those packet problems, then practice it here.</li>').join('')+'</ul><p class="score-rule">Tracker tags: '+tags.join(', ')+'</p>':(tried?'<p>Nothing flagged. Every section you tried was 70% or better. Try Mixed practice or a section you have not done yet.</p>':'<p>Finish a few problems and this list will show which sections need more work.</p>'))+'</section>'+
+   '<div id="turnin" style="margin:16px 0"></div><div class="actions">'+(S.mode==='team'?'<button class="btn primary" data-act="again">New round, same team</button>':'')+(S.mode&&!(S.endAt&&Date.now()>=S.endAt)?'<button class="btn" data-act="resume">Keep going</button>':'')+'<button class="btn" data-act="home">Home</button></div></main>';
+}
+function render(focus){
+  if(S.screen==='play'&&!S.cur) S.screen='home';
+  app.innerHTML=S.screen==='play'?playView():S.screen==='report'?reportView():homeView();
+  if(S.screen==='report'&&window.TurnIn){ const st=SKILLS.map(s=>({s,v:S.stats[s.id]||{tried:0,correct:0,first:0}})); const t=st.reduce((a,b)=>a+b.v.tried,0), c=st.reduce((a,b)=>a+b.v.correct,0); const weak=st.filter(x=>x.v.tried>0&&x.v.correct/x.v.tried<0.7);
+    TurnIn.mount(document.getElementById('turnin'),{lesson:'review',module:'Layer Up Review',name:'',data:()=>({
+      missionsDone:S.layers+' layers, '+S.done.length+' prints', firstTry:(t?Math.round(st.reduce((a,b)=>a+b.v.first,0)/t*100)+'%':'none'),
+      solved:c+' of '+t, practice:weak.map(x=>x.s.id+'. '+x.s.name).join(', '), tags:[...new Set(weak.map(x=>x.s.tag))].join(', '),
+      team:S.mode==='team'?S.team+(S.members.length?' ('+S.members.join(', ')+')':''):'practice',
+      missions:st.filter(x=>x.v.tried>0).map(x=>({name:x.s.id+'. '+x.s.name,first:x.v.first,correct:x.v.correct,total:x.v.tried,pct:Math.round(x.v.correct/x.v.tried*100)}))
+    })}); }
+  if(S.screen==='play'){ drawPrinter(document.getElementById('printer'),S.printNo,S.layerInPrint);
+    const c=S.cur; if(c.status!=='open'){ const nb=document.getElementById('nextBtn'); if(nb) nb.focus({preventScroll:true}); }
+    else { const f=document.querySelector('.card input[type=text]:not([disabled])'); if(f&&(focus||c.msg)) f.focus({preventScroll:!focus}); } }
+  if(S.screen==='home'){ const h=document.getElementById('heroPrint'); if(h){ h.style.width='150px'; h.style.height='130px'; drawPrinter(h,1,13); } }
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]'); if(!el||el.disabled) return; const a=el.dataset.act, v=el.dataset.v; const c=S.cur;
+  if(a==='home'){ S.screen='home'; save(); render(); window.scrollTo(0,0); }
+  else if(a==='resume'){ if(S.cur){ S.screen='play'; render(); } }
+  else if(a==='report'){ S.screen='report'; save(); render(); window.scrollTo(0,0); }
+  else if(a==='practice'){ startPractice(v==='all'?[1,2,3,4,5,6]:[+v]); window.scrollTo(0,0); }
+  else if(a==='team'){ startTeam(); window.scrollTo(0,0); }
+  else if(a==='again'){ S.form.team=S.team; startTeam(); }
+  else if(a==='mins'){ S.form.minutes=+v; save(); render(); }
+  else if(a==='skillchk'){ return; }
+  else if(a==='check') submit();
+  else if(a==='next') next();
+  else if(a==='hint'){ c.hint=true; save(); render(); }
+  else if(c&&c.status==='open'){
+    if(a==='sel') c.ui.sel=+v; else if(a==='mode') c.ui.mode=v; else if(a==='circ') c.ui.closed=v==='closed'; else if(a==='dir') c.ui.dir=v;
+    else if(a==='nl'){ c.ui.p=+v; if(c.ui.closed==null) c.ui.closed=false; }
+    else return;
+    save(); render();
+  }
+});
+document.addEventListener('change',e=>{
+  const el=e.target; if(el.dataset.act==='skillchk'){ const id=+el.dataset.v; const s=S.form.skills; if(el.checked){ if(!s.includes(id)) s.push(id); } else S.form.skills=s.filter(x=>x!==id); save(); }
+  else if(el.dataset.k==='unit'&&S.cur){ S.cur.ui.unit=el.value; save(); }
+});
+document.addEventListener('input',e=>{
+  const k=e.target.dataset.k; if(!k) return;
+  if(S.screen==='home'){ if(k==='team') S.form.team=e.target.value; else if(/^m\d$/.test(k)) S.form.m[+k[1]]=e.target.value; save(); return; }
+  if(S.cur){ S.cur.ui[k]=e.target.value; save(); }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||S.screen!=='play'||!S.cur) return;
+  if(e.target.matches('input[type=text]')){ e.preventDefault(); if(S.cur.status==='open') submit(); }
+});
+setInterval(()=>{ if(S.screen!=='play'||!S.endAt) return; const el=document.getElementById('clock'); const left=S.endAt-Date.now();
+  if(el){ el.textContent=left>0?fmtTime(left):'Time'; el.classList.toggle('low',left<60000); }
+  if(left<=0&&!tick.shown){ tick.shown=true; render(); toast('Time is up! Finish this problem.'); } },1000);
+function tick(){}
+let rT; window.addEventListener('resize',()=>{ clearTimeout(rT); rT=setTimeout(()=>{ if(S.screen==='play') drawPrinter(document.getElementById('printer'),S.printNo,S.layerInPrint); },120); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>render());
+new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+render();
+window.__layerup={SKILLS,problemFor,mulberry32};
+})();
+</script>
+
+</body></html>

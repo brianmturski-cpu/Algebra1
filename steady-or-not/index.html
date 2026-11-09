@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="../config.js"></script><script src="../turnin.js"></script></head><body style="margin:0">
+<a href="../" style="position:fixed;left:10px;bottom:10px;z-index:50;font:700 14px system-ui,sans-serif;background:#1d1b18;color:#fff;padding:8px 12px;border-radius:999px;text-decoration:none;opacity:.85">&larr; All labs</a>
+<title>Steady or Not? Print Farm Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a print-farm inspection console. Mission map on the home screen; each mission is a work panel beside a live machine view. Stacks to one column on phones. */
+:root{
+  --bg:#F1F3F7; --surface:#FFFFFF; --sunk:#E6E9F0; --ink:#161A26; --muted:#596074; --line:#D2D7E2;
+  --accent:#2C47C9; --accent-ink:#FFFFFF; --accent-soft:#DFE5FB;
+  --steady:#0A7A68; --steady-soft:#D6EFEA; --glitch:#B8304F; --glitch-soft:#F8DEE5;
+  --warn:#7A5300; --warn-soft:#FBEFD2;
+  --fil-a:#0A7A68; --fil-b:#D35A22; --plate:#262B38; --plate-hi:#3D4456; --grid:#E3E6EE; --axis:#8A91A3;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F121A; --surface:#171B26; --sunk:#1F2431; --ink:#E4E8F2; --muted:#9AA2B6; --line:#2C3242;
+  --accent:#8EA2FF; --accent-ink:#0B1030; --accent-soft:#232C52;
+  --steady:#4CCDB4; --steady-soft:#153630; --glitch:#FF8AA6; --glitch-soft:#3D1A24;
+  --warn:#F2C35B; --warn-soft:#3A2E12;
+  --fil-a:#4CCDB4; --fil-b:#FF8F5A; --plate:#0A0C12; --plate-hi:#2A3040; --grid:#252B3A; --axis:#6E778C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F121A; --surface:#171B26; --sunk:#1F2431; --ink:#E4E8F2; --muted:#9AA2B6; --line:#2C3242;
+  --accent:#8EA2FF; --accent-ink:#0B1030; --accent-soft:#232C52;
+  --steady:#4CCDB4; --steady-soft:#153630; --glitch:#FF8AA6; --glitch-soft:#3D1A24;
+  --warn:#F2C35B; --warn-soft:#3A2E12;
+  --fil-a:#4CCDB4; --fil-b:#FF8F5A; --plate:#0A0C12; --plate-hi:#2A3040; --grid:#252B3A; --axis:#6E778C; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.65}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(23px,3vw,30px);font-weight:800}
+h3{font-size:19px;font-weight:600}
+p{margin:0}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header.bar .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:10px}
+.brand{font-family:var(--display);font-weight:800;font-size:19px;display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}
+.spacer{flex:1}
+.pill{font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:6px;background:var(--sunk);color:var(--muted)}
+.pill.on{background:var(--accent-soft);color:var(--accent)}
+
+main{padding-block:24px 64px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700;color:var(--ink)}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.steady{background:var(--steady-soft);border-color:var(--steady);color:var(--steady)}
+.btn.glitch{background:var(--glitch-soft);border-color:var(--glitch);color:var(--glitch)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,28px)}
+.split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:22px;min-width:0}
+.panel.stack p{max-width:62ch}
+
+/* Home */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:28px}
+@media (max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero p.lede{font-size:19px;color:var(--muted);max-width:60ch;margin-top:12px}
+.idcard{display:flex;flex-direction:column;gap:10px}
+.idcard label{font-weight:700}
+.idcard input{min-height:46px;border:1.5px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--bg);width:100%}
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.mcard{display:flex;flex-direction:column;gap:8px;text-align:left;padding:16px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;color:var(--ink);min-height:170px}
+.mcard:hover{border-color:var(--accent)}
+.mcard .num{font-family:var(--mono);font-weight:700;color:var(--accent);font-size:13px;letter-spacing:.08em}
+.mcard h3{font-size:18px}
+.mcard p{color:var(--muted);font-size:15px;flex:1}
+.status{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;align-self:flex-start;padding:3px 8px;border-radius:5px;background:var(--sunk);color:var(--muted)}
+.status.done{background:var(--steady-soft);color:var(--steady)}
+.status.going{background:var(--warn-soft);color:var(--warn)}
+
+/* Key idea box */
+.keyidea{border-left:4px solid var(--steady);background:var(--steady-soft);padding:18px 22px;line-height:1.7;border-radius:0 10px 10px 0}
+.keyidea b{color:var(--steady)}
+.frame{font-size:16px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:14px 18px;line-height:1.6}
+.frame b{color:var(--ink)}
+
+/* Tables */
+.tblwrap{overflow-x:auto}
+table.log{border-collapse:collapse;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:15px;min-width:100%}
+table.log th,table.log td{border:1px solid var(--line);padding:9px 14px;text-align:center;white-space:nowrap}
+table.log th{background:var(--sunk);font-weight:700;text-align:left}
+table.log td.blank{background:var(--warn-soft)}
+.rateinput{width:84px;min-height:40px;border:1.5px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--bg);text-align:center;font-family:var(--mono)}
+.rateinput.ok{border-color:var(--steady);background:var(--steady-soft)}
+.rateinput.no{border-color:var(--glitch);background:var(--glitch-soft)}
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.pair{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.pair .lbl{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.fb{border-radius:8px;padding:14px 18px;font-weight:700;line-height:1.55}
+.fb.good{background:var(--steady-soft);color:var(--steady)}
+.fb.bad{background:var(--glitch-soft);color:var(--glitch)}
+.fb.tip{background:var(--warn-soft);color:var(--warn)}
+.progressdots{display:flex;gap:6px}
+.progressdots span{width:14px;height:14px;border-radius:4px;background:var(--sunk);border:1px solid var(--line)}
+.progressdots span.ok{background:var(--steady);border-color:var(--steady)}
+.progressdots span.miss{background:var(--warn);border-color:var(--warn)}
+
+canvas{display:block;width:100%;max-width:100%;border-radius:10px;background:var(--bg);touch-action:none}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+
+/* Sliders */
+.slider{display:grid;grid-template-columns:120px minmax(0,1fr) 70px;gap:10px;align-items:center}
+.slider input[type=range]{width:100%;accent-color:var(--accent)}
+.slider output{font-family:var(--mono);font-weight:700;text-align:right}
+@media (max-width:480px){.slider{grid-template-columns:minmax(0,1fr) 64px}.slider label{grid-column:1/-1}}
+.eq{font-family:var(--mono);font-size:22px;font-weight:700;padding:10px 14px;border-radius:8px;background:var(--sunk)}
+.eq .m{color:var(--accent)} .eq .b{color:var(--fil-b)}
+.choices{display:flex;flex-direction:column;gap:12px}
+.choice{text-align:left;min-height:48px;padding:12px 16px;line-height:1.5;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;color:var(--ink)}
+.choice:hover{border-color:var(--accent)}
+.choice.ok{border-color:var(--steady);background:var(--steady-soft)}
+.choice.no{border-color:var(--glitch);background:var(--glitch-soft)}
+
+/* Sort */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.scard{border:1.5px solid var(--line);border-radius:10px;background:var(--surface);padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:120px;text-align:left;color:var(--ink)}
+.scard.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.scard.placed-ok{border-color:var(--steady);background:var(--steady-soft);cursor:default}
+.scard.placed-no{border-color:var(--glitch);background:var(--glitch-soft)}
+.scard .kind{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.scard .tag{font-family:var(--mono);font-size:12px;font-weight:700}
+.scard table{border-collapse:collapse;font-family:var(--mono);font-size:13px}
+.scard td{border:1px solid var(--line);padding:2px 6px;text-align:center}
+.scard svg{width:100%;height:auto;max-width:150px}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:sticky;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:3}
+.bin{min-height:64px;border-radius:12px;border:2px dashed;font-family:var(--display);font-weight:800;font-size:18px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bin small{font-family:var(--body);font-weight:400;font-size:13px}
+.bin.lin{border-color:var(--steady);background:var(--steady-soft);color:var(--steady)}
+.bin.non{border-color:var(--glitch);background:var(--glitch-soft);color:var(--glitch)}
+
+/* Report */
+.reportgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--surface);display:flex;flex-direction:column;gap:4px}
+.stat .big{font-family:var(--mono);font-size:28px;font-weight:700}
+.badge{display:flex;gap:16px;align-items:center;padding:18px;border-radius:12px;border:2px solid var(--steady);background:var(--steady-soft)}
+.badge.partial{border-color:var(--warn);background:var(--warn-soft)}
+.small{font-size:15px;color:var(--muted);line-height:1.55}
+/* Mission directions */
+.howto{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:20px clamp(18px,3vw,28px);margin-bottom:28px}
+.howto summary{font-family:var(--display);font-weight:800;font-size:20px;cursor:pointer;list-style-position:outside}
+.howto .goal{margin:12px 0 0;color:var(--muted);max-width:70ch}
+.howto ol{margin:16px 0 0;padding-left:0;list-style:none;counter-reset:st;display:flex;flex-direction:column;gap:14px;max-width:78ch}
+.howto li{counter-increment:st;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+.howto li::before{content:counter(st);font-family:var(--mono);font-weight:700;font-size:15px;width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.howto .tipline{margin-top:18px;padding:14px 18px;border-radius:8px;background:var(--warn-soft);color:var(--ink);max-width:78ch}
+.howto .tipline b:first-child{color:var(--warn)}
+.stack > div:empty{display:none}
+#cls .row{margin-top:14px}
+.stephead{display:block;font-family:var(--display);font-weight:800;font-size:18px;color:var(--accent);margin-bottom:6px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header class="bar">
+  <div class="wrap">
+    <button class="brand" id="homeBtn" type="button" aria-label="Back to the mission map">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 20 L21 6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="5" cy="20" r="2.3" fill="currentColor"/><circle cx="21" cy="6" r="2.3" fill="currentColor"/></svg>
+      Steady or Not?
+    </button>
+    <span class="spacer"></span>
+    <span class="pill" id="whoPill">Technician: —</span>
+    <span class="pill on" id="progPill">0 / 5 missions</span>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const app=$("#app");
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=n=>{if(Number.isInteger(n))return String(n).replace("-","−");const r=Math.round(n*100)/100;return String(r).replace("-","−")};
+function parseNum(s){
+  if(s==null)return NaN; s=String(s).trim().replace(/[−–—]/g,"-").replace(/\s+/g,"").replace(/,/g,"");
+  if(!s)return NaN;
+  const f=s.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/); if(f){const d=+f[2];return d===0?NaN:+f[1]/d}
+  if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s))return NaN; return +s;
+}
+const near=(a,b)=>Math.abs(a-b)<0.011;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- state ---------- */
+const KEY="steady-or-not-v1";
+const blank=()=>({name:"",m:{race:{done:false,first:0,total:0},inspect:{done:false,first:0,total:0},calib:{done:false,first:0,total:0},sort:{done:false,first:0,total:0},boss:{done:false,first:0,total:0}}});
+let S=blank();
+try{const raw=localStorage.getItem(KEY); if(raw){const p=JSON.parse(raw); if(p&&p.m)S=Object.assign(blank(),p,{m:Object.assign(blank().m,p.m)})}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} updateBar()}
+function updateBar(){
+  $("#whoPill").textContent="Technician: "+(S.name||"—");
+  const n=Object.values(S.m).filter(x=>x.done).length;
+  $("#progPill").textContent=n+" / 5 missions";
+}
+function score(id,firstTry){const m=S.m[id];m.total++;if(firstTry)m.first++;save()}
+
+const MISSIONS=[
+  {id:"race",n:"Mission 1",t:"The Print Race",d:"Two printers build the same 40 mm tower. Watch the graphs, then find each printer's rate.",tag:"rate"},
+  {id:"inspect",n:"Mission 2",t:"Inspection Line",d:"Check machine logs pair by pair. Steady rate means linear. Watch out for uneven time steps.",tag:"rate"},
+  {id:"calib",n:"Mission 3",t:"Calibrate the Machine",d:"Find the rate, then set the rate and starting value so the line hits every point.",tag:"functions"},
+  {id:"sort",n:"Mission 4",t:"Sort the Bin",d:"Tables, graphs, equations and stories. Is each one linear or nonlinear?",tag:"functions"},
+  {id:"boss",n:"Mission 5",t:"Repair the Log",d:"A steady machine's log has missing numbers. Fill them in and write its equation.",tag:"rate"}
+];
+
+const HOWTO={
+ race:{goal:"Watch two printers build the same tower. Use rates to prove which one prints at a steady speed.",
+  steps:["Read the setup. Pick the printer you think will draw a <b>straight line</b>, and tell your group why.",
+   "Press <b>Start the race</b>. Watch both towers grow and both graphs draw.",
+   "For every 2-minute step, find the rate: <b>change in height ÷ 2</b>. Type one number in each box (10 boxes in all).",
+   "Press <b>Check my rates</b>. A red box means try again. Read the yellow tip under the button.",
+   "Answer the last question to get certified."],
+  tip:"<b>Narrator:</b> say each rate out loud, for example \"From 0 to 2 minutes, Printer A grew 8 mm, so the rate is 4 mm per minute.\""},
+ inspect:{goal:"Check 5 machine logs. Decide if each machine is steady (linear) or glitching (nonlinear).",
+  steps:["Read the log table. Look at the <b>top row first</b>: are the steps between columns the same size?",
+   "For each pair of columns, find the rate: <b>change in the bottom row ÷ change in the top row</b>. Type it in the box under that pair.",
+   "Press <b>Check rates</b>. When your rates are right, the graph connects the points.",
+   "Choose a verdict. All rates the same: <b>Steady · linear</b>. Rates change: <b>Glitching · nonlinear</b>.",
+   "Finish all 5 machines. Watch out: one of them is a trap."],
+  tip:"<b>Typing tip:</b> fractions are fine (type 7/2). For a negative rate, type a minus sign first (−3 or -3)."},
+ calib:{goal:"Each machine is steady. Find its rate and starting value, then write its equation.",
+  steps:["Find the rate with any two readings: <b>change in output ÷ change in input</b>. Type it and press <b>Check</b>.",
+   "Drag the <b>Rate</b> slider to the rate you found.",
+   "Drag the <b>Starting value</b> slider until the line goes through all 3 points. The points turn green when they're on the line.",
+   "Answer the two questions about what the numbers mean.",
+   "Do all 4 machines. Write each equation on your Lab Sheet."],
+  tip:"<b>Remember:</b> the starting value is the output when the input is 0. It's where the line crosses the up-and-down axis."},
+ sort:{goal:"Sort all 14 cards into the Linear bin or the Nonlinear bin.",
+  steps:["Tap a card. It gets a blue outline.",
+   "Decide: does it change by the <b>same amount</b> every time?",
+   "Tap the <b>Linear</b> or <b>Nonlinear</b> bin at the bottom of the screen.",
+   "Right: the card turns green and explains why. Wrong: read the tip and try again.",
+   "Keep going until every card is sorted."],
+  tip:"<b>How to check each kind:</b> Table: find the rate for each pair. Graph: is it a straight line? Equation: can you write it as rate × x + start? Story: same amount every time?"},
+ boss:{goal:"A steady machine lost two readings. Use its rate to fill them in and write its equation.",
+  steps:["Find the rate from the two readings you have: <b>change in y ÷ change in x</b>.",
+   "Fill each blank. Start from a known reading and add <b>rate × the size of the step</b>.",
+   "Write the equation: <b>y = rate · x + starting value</b>. The starting value is y when x = 0.",
+   "Press <b>Check the repair</b>. Stuck? Press <b>Hint</b>.",
+   "Repair all 3 logs."],
+  tip:"<b>Example:</b> if the rate is 3 and x goes from 2 to 5 (a step of 3), then y goes up 3 × 3 = 9."}
+};
+function howto(id){const h=HOWTO[id];return `<details class="howto" open><summary>How to do this mission</summary><p class="goal"><b>Your goal:</b> ${h.goal}</p><ol>${h.steps.map(x=>`<li><span>${x}</span></li>`).join("")}</ol><p class="tipline">${h.tip}</p></details>`}
+
+/* ---------- router ---------- */
+const routes={};
+function go(id){
+  window.scrollTo(0,0);
+  (routes[id]||routes.home)();
+  try{if(id&&id!=="home")history.replaceState(null,"","#"+id);else history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+}
+$("#homeBtn").addEventListener("click",()=>go("home"));
+window.addEventListener("hashchange",()=>go(location.hash.slice(1)||"home"));
+
+function missionHeader(id){
+  const i=MISSIONS.findIndex(m=>m.id===id), M=MISSIONS[i];
+  return `<div class="row" style="margin-bottom:20px;justify-content:space-between">
+    <div class="stack" style="gap:4px"><span class="eyebrow">${M.n} of 5</span><h2>${M.t}</h2></div>
+    <button class="btn" type="button" data-go="home">Mission map</button></div>${howto(id)}`;
+}
+function wireGo(root){root.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)))}
+function nextBtn(id){
+  const i=MISSIONS.findIndex(m=>m.id===id);
+  return i<MISSIONS.length-1?`<button class="btn primary" type="button" data-go="${MISSIONS[i+1].id}">Next: ${MISSIONS[i+1].t} →</button>`:`<button class="btn primary" type="button" data-go="report">See my report →</button>`;
+}
+
+/* ---------- HOME ---------- */
+routes.home=function(){
+  const n=Object.values(S.m).filter(x=>x.done).length;
+  app.innerHTML=`
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Algebra 1 · Block 2.6 · Linear or nonlinear</span>
+      <h1 style="margin-top:8px">Some printers are steady. Some glitch. Your job is to tell them apart.</h1>
+      <p class="lede">A <b>steady</b> machine changes by the same amount for every 1 unit of time. Its rate of change never changes, and its graph is a straight line. That is a <b>linear function</b>. Inspect the print farm and certify the steady machines.</p>
+    </div>
+    <div class="panel idcard">
+      <label for="nameIn">Technician name</label>
+      <input id="nameIn" maxlength="30" autocomplete="off" placeholder="First name" value="${esc(S.name)}">
+      <p class="small">Your progress saves on this device. Work in order: each mission uses the one before it.</p>
+      <button class="btn primary" type="button" id="startBtn">${n?"Continue":"Start Mission 1"}</button>
+    </div>
+  </section>
+  <div class="missions">${MISSIONS.map(M=>{const m=S.m[M.id];const st=m.done?'<span class="status done">Certified</span>':(m.total?'<span class="status going">In progress</span>':'<span class="status">Not started</span>');
+    return `<button class="mcard" type="button" data-go="${M.id}"><span class="num">${M.n.toUpperCase()}</span><h3>${M.t}</h3><p>${M.d}</p>${st}</button>`}).join("")}
+    <button class="mcard" type="button" data-go="report"><span class="num">REPORT</span><h3>My technician report</h3><p>Your results for every mission. Show this screen to your teacher at the end.</p><span class="status ${n===5?'done':''}">${n}/5 done</span></button>
+  </div>`;
+  const ni=$("#nameIn");
+  ni.addEventListener("input",()=>{S.name=ni.value.trim();save()});
+  $("#startBtn").addEventListener("click",()=>{S.name=ni.value.trim();save();const nxt=MISSIONS.find(M=>!S.m[M.id].done);go(nxt?nxt.id:"report")});
+  wireGo(app);
+};
+
+/* ---------- canvas helper ---------- */
+function setupCanvas(cv,h){
+  const dpr=window.devicePixelRatio||1, w=cv.clientWidth||600;
+  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv.style.height=h+"px";
+  const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,w,h};
+}
+function plotFrame(ctx,w,h,X,Y,opts){
+  const pad={l:52,r:14,t:14,b:40};
+  const sx=x=>pad.l+(x-X[0])/(X[1]-X[0])*(w-pad.l-pad.r);
+  const sy=y=>h-pad.b-(y-Y[0])/(Y[1]-Y[0])*(h-pad.t-pad.b);
+  ctx.clearRect(0,0,w,h);
+  ctx.font="12px "+css("--mono"); ctx.lineWidth=1;
+  ctx.strokeStyle=css("--grid"); ctx.fillStyle=css("--muted");
+  for(let x=X[0];x<=X[1]+1e-9;x+=opts.xs){ctx.beginPath();ctx.moveTo(sx(x),sy(Y[0]));ctx.lineTo(sx(x),sy(Y[1]));ctx.stroke();ctx.textAlign="center";ctx.fillText(fmt(x),sx(x),h-pad.b+16)}
+  for(let y=Y[0];y<=Y[1]+1e-9;y+=opts.ys){ctx.beginPath();ctx.moveTo(sx(X[0]),sy(y));ctx.lineTo(sx(X[1]),sy(y));ctx.stroke();ctx.textAlign="right";ctx.fillText(fmt(y),pad.l-6,sy(y)+4)}
+  ctx.strokeStyle=css("--axis"); ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(sx(X[0]),sy(Math.max(Y[0],0)));ctx.lineTo(sx(X[1]),sy(Math.max(Y[0],0)));ctx.stroke();
+  ctx.beginPath();ctx.moveTo(sx(X[0]),sy(Y[0]));ctx.lineTo(sx(X[0]),sy(Y[1]));ctx.stroke();
+  ctx.fillStyle=css("--muted"); ctx.font="13px "+css("--body"); ctx.textAlign="center";
+  ctx.fillText(opts.xl,(pad.l+w-pad.r)/2,h-6);
+  ctx.save();ctx.translate(14,(pad.t+h-pad.b)/2);ctx.rotate(-Math.PI/2);ctx.fillText(opts.yl,0,0);ctx.restore();
+  return {sx,sy,pad};
+}
+let redraw=null;
+window.addEventListener("resize",()=>{redraw&&redraw()});
+if(window.matchMedia)matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{redraw&&redraw()});
+new MutationObserver(()=>{redraw&&redraw()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+
+/* ---------- MISSION 1: RACE ---------- */
+const T=[0,2,4,6,8,10], HA=[0,8,16,24,32,40], HB=[0,14,24,32,38,40];
+function hB(t){ // smooth curve through HB (monotone cubic Hermite)
+  const n=T.length; if(t<=0)return 0; if(t>=10)return 40;
+  const d=[];for(let i=0;i<n-1;i++)d.push((HB[i+1]-HB[i])/(T[i+1]-T[i]));
+  const m=[d[0]];for(let i=1;i<n-1;i++)m.push(d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2);m.push(d[n-2]);
+  const i=Math.min(n-2,Math.floor(t/2)), h=2, s=(t-T[i])/h;
+  const h00=2*s*s*s-3*s*s+1,h10=s*s*s-2*s*s+s,h01=-2*s*s*s+3*s*s,h11=s*s*s-s*s;
+  return h00*HB[i]+h10*h*m[i]+h01*HB[i+1]+h11*h*m[i+1];
+}
+routes.race=function(){
+  const st={phase:"predict",pred:null,t:0,raf:0,attempts:{}};
+  app.innerHTML=missionHeader("race")+`
+  <div class="split">
+    <div class="stack">
+      <div class="panel stack" id="raceLeft"></div>
+    </div>
+    <div class="stack">
+      <div class="panel stack">
+        <div class="row" style="justify-content:space-between"><h3>Live: height vs. time</h3><span class="pill mono" id="clock">t = 0 min</span></div>
+        <canvas id="towers" aria-label="Two printers building towers"></canvas>
+        <canvas id="raceGraph" aria-label="Graph of print height against time for printers A and B"></canvas>
+        <div class="legend"><span><i style="background:var(--fil-a)"></i>Printer A</span><span><i style="background:var(--fil-b)"></i>Printer B</span></div>
+      </div>
+    </div>
+  </div>`;
+  wireGo(app);
+  const left=$("#raceLeft");
+  function draw(){
+    const t=st.t;
+    let c=setupCanvas($("#towers"),150), ctx=c.ctx, w=c.w;
+    ctx.clearRect(0,0,w,150);
+    [["A",t*4,css("--fil-a"),w*0.28],["B",hB(t),css("--fil-b"),w*0.72]].forEach(([lab,h,col,cx])=>{
+      ctx.fillStyle=css("--plate");ctx.fillRect(cx-70,128,140,10);
+      const px=h/40*100, layers=Math.floor(px/4);
+      for(let k=0;k<layers;k++){ctx.fillStyle=col;ctx.globalAlpha=k%2?0.85:1;ctx.fillRect(cx-28,124-k*4,56,4)}
+      ctx.globalAlpha=1;
+      // nozzle
+      const ny=124-layers*4-12; ctx.fillStyle=css("--plate-hi");ctx.fillRect(cx-60,ny-10,120,6);ctx.beginPath();ctx.moveTo(cx-8,ny-4);ctx.lineTo(cx+8,ny-4);ctx.lineTo(cx,ny+6);ctx.closePath();ctx.fill();
+      ctx.fillStyle=css("--ink");ctx.font="700 14px "+css("--mono");ctx.textAlign="left";ctx.fillText("Printer "+lab,cx-70,16);
+      ctx.fillStyle=css("--muted");ctx.font="13px "+css("--mono");ctx.fillText(fmt(Math.round(h*10)/10)+" mm",cx+34,124-layers*4);
+    });
+    c=setupCanvas($("#raceGraph"),270); ctx=c.ctx;
+    const f=plotFrame(ctx,c.w,c.h,[0,10],[0,40],{xs:2,ys:10,xl:"time t (minutes)",yl:"height h (mm)"});
+    ctx.lineWidth=3;
+    [[x=>x*4,css("--fil-a")],[hB,css("--fil-b")]].forEach(([fn,col])=>{
+      ctx.strokeStyle=col;ctx.beginPath();for(let x=0;x<=t+1e-9;x+=0.05){const y=fn(Math.min(x,t));x===0?ctx.moveTo(f.sx(x),f.sy(y)):ctx.lineTo(f.sx(x),f.sy(y))}ctx.stroke();
+      ctx.fillStyle=col;T.filter(x=>x<=t+1e-9).forEach(x=>{ctx.beginPath();ctx.arc(f.sx(x),f.sy(fn(x)),4,0,7);ctx.fill()});
+    });
+    $("#clock").textContent="t = "+fmt(Math.round(t*10)/10)+" min";
+  }
+  redraw=draw;
+  function run(){
+    st.phase="running"; render();
+    if(reduce){st.t=10;draw();st.phase="table";render();return}
+    const t0=performance.now(), dur=7000;
+    const step=now=>{st.t=Math.min(10,(now-t0)/dur*10);draw();if(st.t<10)st.raf=requestAnimationFrame(step);else{st.phase="table";render()}};
+    st.raf=requestAnimationFrame(step);
+  }
+  function rateRow(label,H,key,col){
+    return `<div class="stack" style="gap:8px"><h3 style="color:${col}">${label}</h3>
+      <div class="tblwrap"><table class="log"><tr><th>t (min)</th>${T.map(x=>`<td>${x}</td>`).join("")}</tr><tr><th>h (mm)</th>${H.map(x=>`<td>${x}</td>`).join("")}</tr></table></div>
+      <div class="pairs">${T.slice(0,-1).map((x,i)=>`<div class="pair"><span class="lbl">t ${x} → ${T[i+1]}</span><input class="rateinput" id="${key}${i}" inputmode="decimal" aria-label="${label} rate from t = ${x} to t = ${T[i+1]}"><span class="small">mm per min</span></div>`).join("")}</div></div>`;
+  }
+  function render(){
+    if(st.phase==="predict"||st.phase==="running"){
+      left.innerHTML=`<span class="eyebrow">Step 1 · Predict</span>
+        <p>Both printers start at 0 mm and finish a <b>40 mm</b> tower in <b>10 minutes</b>. One prints at a steady speed. One starts fast and slows down near the top.</p>
+        <p><b>Before you watch:</b> which printer's graph will be a straight line?</p>
+        <div class="row"><button class="btn ${st.pred==="A"?"primary":""}" type="button" data-p="A">Printer A</button><button class="btn ${st.pred==="B"?"primary":""}" type="button" data-p="B">Printer B</button><button class="btn ${st.pred==="both"?"primary":""}" type="button" data-p="both">Both</button></div>
+        <div class="frame">Say it to your group: <b>"I think Printer ___ will make a straight line because ___."</b></div>
+        <button class="btn primary" type="button" id="goRace" ${st.pred&&st.phase!=="running"?"":"disabled"}>${st.phase==="running"?"Printing…":"Start the race"}</button>`;
+      left.querySelectorAll("[data-p]").forEach(b=>b.addEventListener("click",()=>{if(st.phase==="running")return;st.pred=b.dataset.p;render()}));
+      const g=$("#goRace"); g&&g.addEventListener("click",run);
+    } else if(st.phase==="table"){
+      left.innerHTML=`<span class="eyebrow">Step 2 · Find the rate for every 2 minutes</span>
+        <p>${st.pred==="A"?"Your prediction was right.":"Look again: Printer A made the straight line."} Now prove it with numbers. For each step: <b>change in height ÷ change in time</b>.</p>
+        ${rateRow("Printer A",HA,"ra",css("--fil-a"))}
+        ${rateRow("Printer B",HB,"rb",css("--fil-b"))}
+        <button class="btn primary" type="button" id="chk">Check my rates</button>
+        <div id="fb"></div>`;
+      $("#chk").addEventListener("click",check);
+      left.querySelectorAll(".rateinput").forEach(el=>el.addEventListener("keydown",e=>{if(e.key==="Enter")check()}));
+    } else if(st.phase==="explain"){
+      left.innerHTML=`<span class="eyebrow">Step 3 · What it means</span>
+        <div class="tblwrap"><table class="log"><tr><th>Step</th>${T.slice(0,-1).map((x,i)=>`<td>${x}→${T[i+1]}</td>`).join("")}</tr>
+        <tr><th style="color:var(--fil-a)">A rate</th>${[4,4,4,4,4].map(r=>`<td>${r}</td>`).join("")}</tr>
+        <tr><th style="color:var(--fil-b)">B rate</th>${[7,5,4,3,1].map(r=>`<td>${r}</td>`).join("")}</tr></table></div>
+        <div class="keyidea"><b>Key idea.</b> Printer A's rate is the same for every step: 4 mm per minute. A <b>constant rate of change</b> makes a <b>straight line</b>. That is a <b>linear function</b>. Printer B's rate keeps changing (7, 5, 4, 3, 1), so its graph curves. It is <b>nonlinear</b>.</div>
+        <p>Which sentence is true?</p>
+        <div class="choices" id="mc">
+          <button class="choice" type="button" data-ok="0">Both printers are linear because both finish at 40 mm.</button>
+          <button class="choice" type="button" data-ok="1">Printer A is linear because it grows 4 mm every minute, every time.</button>
+          <button class="choice" type="button" data-ok="0">Printer B is linear because it is always going up.</button>
+        </div><div id="fb2"></div>`;
+      let first=true;
+      left.querySelectorAll("#mc .choice").forEach(b=>b.addEventListener("click",()=>{
+        if(b.dataset.ok==="1"){b.classList.add("ok");score("race",first&&st.firstRates);S.m.race.done=true;save();
+          $("#fb2").innerHTML=`<div class="fb good">Certified. Going up is not enough. A linear function goes up (or down) by the <i>same</i> amount each step.</div><div class="row" style="margin-top:10px">${nextBtn("race")}</div>`;wireGo(left)}
+        else{b.classList.add("no");first=false;$("#fb2").innerHTML=`<div class="fb tip">Not quite. Look at the rate rows. Which printer has the same number every time?</div>`}
+      }));
+    }
+  }
+  st.firstRates=true; let tries=0;
+  function check(){
+    tries++; let allOk=true, tips=new Set();
+    const chkSet=(key,H)=>T.slice(0,-1).forEach((x,i)=>{
+      const el=$("#"+key+i), v=parseNum(el.value), dy=H[i+1]-H[i], dx=2, want=dy/dx;
+      el.classList.remove("ok","no");
+      if(near(v,want))el.classList.add("ok"); else {allOk=false;el.classList.add("no");
+        if(near(v,dy))tips.add("You found the change in height. Now divide by the change in time (2 minutes).");
+        else if(near(v,dx/dy))tips.add("Your fraction is upside down. Height goes on top, time on the bottom.");
+        else if(near(v,H[i+1]/T[i+1]))tips.add("Use the change in height between the two times, not the total height.");
+        else if(isNaN(v))tips.add("Fill in every box.");}
+    });
+    chkSet("ra",HA); chkSet("rb",HB);
+    if(allOk){st.phase="explain";render()}
+    else{st.firstRates=false;$("#fb").innerHTML=`<div class="fb bad">Red boxes need another look.</div>`+[...tips].map(t=>`<div class="fb tip" style="margin-top:8px">${t}</div>`).join("")}
+  }
+  render(); draw();
+};
+
+/* ---------- MISSION 2: INSPECTION ---------- */
+const MACHINES=[
+  {u:["t (min)","h (mm)"],name:"Tower printer",unit:"mm per min"},
+  {u:["t (h)","W (g)"],name:"Spool scale",unit:"g per hour",dec:true},
+  {u:["t (min)","T (°C)"],name:"Bed heater",unit:"°C per min"},
+  {u:["n (prints)","C ($)"],name:"Cost meter",unit:"$ per print"},
+  {u:["t (s)","z (mm)"],name:"Nozzle lift",unit:"mm per s"}
+];
+function genLog(kind){
+  const M=pick(MACHINES); let xs,ys;
+  if(kind==="linEven"||kind==="linUneven"){
+    let m=rnd(2,6)*(M.dec?-1:pick([1,1,-1])), b=M.dec?rnd(30,60)*10:rnd(2,30);
+    if(m<0&&!M.dec)b=rnd(40,70);
+    if(M.dec)m=-pick([20,30,40,50]);
+    if(kind==="linEven"){const s=pick([1,2]),x0=rnd(0,2);xs=[0,1,2,3].map(i=>x0+i*s)}
+    else{let x=rnd(0,1);xs=[x];let steps=shuffle([1,2,3,pick([1,2,4])]).slice(0,3);if(steps[0]===steps[1]&&steps[1]===steps[2])steps[2]=3;steps.forEach(s=>{x+=s;xs.push(x)})}
+    ys=xs.map(x=>m*x+b); return {M,xs,ys,lin:true,kind};
+  }
+  if(kind==="trap"){ // equal output jumps, uneven steps -> nonlinear
+    let x=rnd(0,2);xs=[x];const steps=shuffle([1,2,4]);steps.forEach(s=>{x+=s;xs.push(x)});
+    const dy=pick([8,12,16])*(M.dec?-1:1), y0=M.dec?rnd(60,90)*10:rnd(0,20);
+    ys=xs.map((_,i)=>y0+i*dy); return {M,xs,ys,lin:false,kind};
+  }
+  // nonlinear even: squares or doubling
+  const x0=rnd(0,1); xs=[0,1,2,3].map(i=>x0+i);
+  if(Math.random()<0.5){const c=rnd(1,9);ys=xs.map(x=>x*x+c)}else{const c=pick([2,3,5]);ys=xs.map(x=>c*Math.pow(2,x))}
+  if(M.dec)return genLog("nonEven");
+  return {M,xs,ys,lin:false,kind};
+}
+routes.inspect=function(){
+  const kinds=["linEven","trap","linUneven","nonEven",pick(["linUneven","trap"])];
+  const st={i:0,results:[],stage:"rates",first:true,cur:genLog(kinds[0])};
+  app.innerHTML=missionHeader("inspect")+`<div class="split"><div class="panel stack" id="L"></div><div class="stack"><div class="panel stack" id="R"></div></div></div>`;
+  wireGo(app);
+  function dots(){return `<div class="progressdots" aria-label="Machines inspected">${kinds.map((_,k)=>`<span class="${st.results[k]===true?"ok":st.results[k]===false?"miss":""}"></span>`).join("")}</div>`}
+  function render(){
+    const L=$("#L"), c=st.cur;
+    if(st.i>=kinds.length){
+      const ok=st.results.filter(Boolean).length; S.m.inspect.done=true; save();
+      L.innerHTML=`<span class="eyebrow">Shift complete</span><h3>${ok} of ${kinds.length} machines right on the first try</h3>${dots()}
+      <div class="keyidea"><b>Remember the trap.</b> When the time steps are uneven, equal jumps in the output do <i>not</i> mean steady. Always divide by the change in input.</div>
+      <div class="row">${nextBtn("inspect")}<button class="btn" type="button" id="again">Inspect 5 more</button></div>`;
+      wireGo(L); $("#again").addEventListener("click",()=>routes.inspect()); drawR(); return;
+    }
+    const dxs=c.xs.slice(1).map((x,i)=>x-c.xs[i]);
+    L.innerHTML=`<div class="row" style="justify-content:space-between"><span class="eyebrow">Machine ${st.i+1} of ${kinds.length} · ${c.M.name}</span>${dots()}</div>
+      <div class="tblwrap"><table class="log"><tr><th>${c.M.u[0]}</th>${c.xs.map(x=>`<td>${fmt(x)}</td>`).join("")}</tr><tr><th>${c.M.u[1]}</th>${c.ys.map(y=>`<td>${fmt(y)}</td>`).join("")}</tr></table></div>
+      <p class="small">Uneven steps? Check the top row: the step between columns is ${dxs.every(d=>d===dxs[0])?"the same every time":"<b>not</b> the same every time"}.</p>
+      <div class="pairs">${dxs.map((_,i)=>`<div class="pair"><span class="lbl">${fmt(c.xs[i])} → ${fmt(c.xs[i+1])}</span><input class="rateinput" id="r${i}" inputmode="decimal" aria-label="Rate from ${c.xs[i]} to ${c.xs[i+1]}" ${st.stage!=="rates"?"disabled":""}><span class="small">${c.M.unit}</span></div>`).join("")}</div>
+      ${st.stage==="rates"?`<button class="btn primary" type="button" id="chk">Check rates</button>`:""}
+      <div id="cls"></div><div id="fb"></div>`;
+    if(st.stage==="rates"){$("#chk").addEventListener("click",checkRates);L.querySelectorAll(".rateinput").forEach(el=>el.addEventListener("keydown",e=>{if(e.key==="Enter")checkRates()}));}
+    else{
+      c.rates.forEach((r,i)=>{const el=$("#r"+i);el.value=fmt(r);el.classList.add("ok")});
+      $("#cls").innerHTML=`<p><span class="stephead">Your verdict</span>Is this machine steady (linear) or glitching (nonlinear)?</p>
+        <div class="row"><button class="btn steady" type="button" data-v="1">Steady · linear</button><button class="btn glitch" type="button" data-v="0">Glitching · nonlinear</button></div>`;
+      $("#cls").querySelectorAll("[data-v]").forEach(b=>b.addEventListener("click",()=>verdict(b.dataset.v==="1")));
+    }
+    drawR();
+  }
+  function checkRates(){
+    const c=st.cur; let ok=true, tips=new Set(); c.rates=[];
+    c.xs.slice(1).forEach((x,i)=>{
+      const dx=x-c.xs[i], dy=c.ys[i+1]-c.ys[i], want=dy/dx, el=$("#r"+i), v=parseNum(el.value); c.rates.push(want);
+      el.classList.remove("ok","no");
+      if(near(v,want))el.classList.add("ok"); else{ok=false;el.classList.add("no");
+        if(dx!==1&&near(v,dy))tips.add(`That's the change in output (${fmt(dy)}). Divide it by the change in input (${fmt(dx)}).`);
+        else if(near(v,dx/dy))tips.add("Your fraction is upside down: output change on top, input change on the bottom.");
+        else if(near(v,-want))tips.add("Check the sign. Is the output going up (positive) or down (negative)?");
+        else if(isNaN(v))tips.add("Fill in every box. Fractions like 7/2 are OK.");}
+    });
+    if(ok){st.stage="verdict";render()}
+    else{st.first=false;$("#fb").innerHTML=`<div class="fb bad">Some rates are off.</div>`+[...tips].map(t=>`<div class="fb tip" style="margin-top:8px">${t}</div>`).join("")}
+  }
+  function verdict(saysLin){
+    const c=st.cur, right=saysLin===c.lin;
+    if(!right){st.first=false;$("#fb").innerHTML=`<div class="fb tip">Look at your three rates. ${c.lin?"Are they all the same number?":"Are they all the same number? If not, the rate is changing."}</div>`;return}
+    st.results[st.i]=st.first; score("inspect",st.first);
+    const msg=c.lin?`Steady: the rate is ${fmt(c.rates[0])} ${c.M.unit} every time.`:(c.kind==="trap"?`Glitching. The output jumps by the same amount each row, but the time steps are uneven, so the rates are ${c.rates.map(fmt).join(", ")}.`:`Glitching: the rates are ${c.rates.map(fmt).join(", ")}. They keep changing.`);
+    $("#fb").innerHTML=`<div class="fb good">${msg}</div><div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="nx">Next machine →</button></div>`;
+    $("#cls").innerHTML=""; st.stage="done"; drawR(true);
+    $("#nx").addEventListener("click",()=>{st.i++;st.first=true;st.stage="rates";if(st.i<kinds.length)st.cur=genLog(kinds[st.i]);render()});
+  }
+  function drawR(reveal){
+    const R=$("#R"), c=st.cur;
+    const show=reveal||st.stage!=="rates";
+    R.innerHTML=`<div class="row" style="justify-content:space-between"><h3>Machine graph</h3><span class="pill">${show?"points + segments":"points only"}</span></div><canvas id="ig"></canvas>
+      <p class="small">${show?"Each segment's steepness is its rate. Same steepness everywhere means a straight line.":"Find the rates first. The segments appear after you check."}</p>
+      <div class="frame">Narrator: <b>"From ___ to ___, the rate is ___ ${c?c.M.unit:""}."</b></div>`;
+    if(!c)return;
+    const draw=()=>{const cv=$("#ig");if(!cv)return;const k=setupCanvas(cv,260),ctx=k.ctx;
+      const xmin=Math.min(0,c.xs[0]),xmax=c.xs[3]+1, ylo=Math.min(0,...c.ys), yhi=Math.max(...c.ys);
+      const span=(yhi-ylo)||10, ys=niceStep(span/5);
+      const Y0=Math.floor(ylo/ys)*ys, Y1=Math.ceil((yhi+span*0.08)/ys)*ys;
+      const f=plotFrame(ctx,k.w,k.h,[xmin,xmax],[Y0,Y1],{xs:niceStep((xmax-xmin)/8)||1,ys,xl:c.M.u[0],yl:c.M.u[1]});
+      if(show){ctx.lineWidth=3;ctx.strokeStyle=c.lin?css("--steady"):css("--glitch");ctx.beginPath();c.xs.forEach((x,i)=>i?ctx.lineTo(f.sx(x),f.sy(c.ys[i])):ctx.moveTo(f.sx(x),f.sy(c.ys[i])));ctx.stroke()}
+      ctx.fillStyle=css("--accent");c.xs.forEach((x,i)=>{ctx.beginPath();ctx.arc(f.sx(x),f.sy(c.ys[i]),5,0,7);ctx.fill()});
+    };
+    redraw=draw; draw();
+  }
+  render();
+};
+function niceStep(raw){if(raw<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(raw)));const n=raw/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p}
+
+/* ---------- MISSION 3: CALIBRATE ---------- */
+const LEVELS=[
+  {name:"Bed heater",pts:[[0,25],[2,55],[4,85]],X:[0,6],Y:[0,120],xs:1,ys:20,xl:"time t (min)",yl:"temperature T (°C)",unit:"°C per minute",in:"t",out:"T",m:[-30,30,1],b:[0,100,1],
+   q:"What does the rate mean?",ch:[["The bed heats up 15 °C every minute.",1],["The bed starts at 15 °C.",0],["The bed reaches 15 °C after 1 minute.",0]],
+   bq:"What does the starting value mean?",bch:[["The bed was 25 °C when it was turned on (t = 0).",1],["The bed heats 25 °C per minute.",0],["The bed stops at 25 °C.",0]]},
+  {name:"Spool scale",pts:[[0,1000],[4,800],[10,500]],X:[0,12],Y:[0,1100],xs:2,ys:100,xl:"time t (hours)",yl:"spool weight W (g)",unit:"grams per hour",in:"t",out:"W",m:[-100,100,5],b:[0,1100,25],
+   q:"What does the rate mean?",ch:[["The spool loses 50 g of filament every hour.",1],["The spool gains 50 g every hour.",0],["The spool weighs 50 g.",0]],
+   bq:"What does the starting value mean?",bch:[["The spool weighed 1000 g at the start.",1],["The print uses 1000 g per hour.",0],["The spool is empty after 1000 hours.",0]]},
+  {name:"Tower printer",pts:[[2,11],[5,20],[8,29]],X:[0,10],Y:[0,40],xs:1,ys:5,xl:"time t (min)",yl:"height h (mm)",unit:"mm per minute",in:"t",out:"h",m:[-10,10,1],b:[0,30,1],
+   q:"No point is at t = 0 this time. How can you find the starting value?",ch:[["Slide the line until it hits all three points, then read where it crosses t = 0.",1],["The starting value is always the first number in the table.",0],["You can't. It has to be 0.",0]],
+   bq:"What does the starting value mean here?",bch:[["The tower was already 5 mm tall at t = 0 (the brim and first layers).",1],["The tower grows 5 mm per minute.",0],["The print finishes at 5 minutes.",0]]},
+  {name:"Cooling fan test",pts:[[1,52],[3,44],[6,32]],X:[0,10],Y:[0,70],xs:1,ys:10,xl:"time t (min)",yl:"part temperature T (°C)",unit:"°C per minute",in:"t",out:"T",m:[-10,10,1],b:[0,70,1],
+   q:"What does the rate mean?",ch:[["The part cools 4 °C every minute.",1],["The part is 4 °C.",0],["The part heats up 4 °C every minute.",0]],
+   bq:"When will this part reach 0 °C if it keeps cooling at this rate?",bch:[["t = 14 minutes",1],["t = 56 minutes",0],["t = 4 minutes",0]]}
+];
+routes.calib=function(){
+  const st={lv:0,stage:"rate",m:0,b:0,first:true,okLv:0};
+  app.innerHTML=missionHeader("calib")+`<div class="split"><div class="panel stack" id="L"></div><div class="panel stack" id="R"></div></div>`;
+  wireGo(app);
+  function L0(){return LEVELS[st.lv]}
+  function want(){const p=L0().pts;const m=(p[1][1]-p[0][1])/(p[1][0]-p[0][0]);return {m,b:p[0][1]-m*p[0][0]}}
+  function render(){
+    const Lv=L0(), L=$("#L");
+    if(st.lv>=LEVELS.length){return}
+    const p=Lv.pts;
+    let h=`<div class="row" style="justify-content:space-between"><span class="eyebrow">Machine ${st.lv+1} of ${LEVELS.length} · ${Lv.name}</span><div class="progressdots">${LEVELS.map((_,k)=>`<span class="${k<st.lv?"ok":""}"></span>`).join("")}</div></div>
+      <p>This machine is steady. Three readings from its log:</p>
+      <div class="tblwrap"><table class="log"><tr><th>${Lv.xl}</th>${p.map(q=>`<td>${q[0]}</td>`).join("")}</tr><tr><th>${Lv.yl}</th>${p.map(q=>`<td>${fmt(q[1])}</td>`).join("")}</tr></table></div>`;
+    if(st.stage==="rate"){
+      h+=`<label for="rateIn"><span class="stephead">Step 1 · Find the rate</span>Use any two readings. What is the rate of change?</label>
+        <div class="row"><input class="rateinput" id="rateIn" inputmode="decimal"><span class="small">${Lv.unit}</span><button class="btn primary" type="button" id="chk">Check</button></div><div id="fb"></div>`;
+    } else if(st.stage==="slide"){
+      h+=`<p><span class="stephead">Step 2 · Set the machine</span> Drag <span style="color:var(--accent)"><b>rate</b></span> and <span style="color:var(--fil-b)"><b>starting value</b></span> until the line goes through all three points.</p>
+        <div class="slider"><label for="mS">Rate (m)</label><input type="range" id="mS" min="${Lv.m[0]}" max="${Lv.m[1]}" step="${Lv.m[2]}" value="${st.m}"><output id="mO">${fmt(st.m)}</output></div>
+        <div class="slider"><label for="bS">Starting value (b)</label><input type="range" id="bS" min="${Lv.b[0]}" max="${Lv.b[1]}" step="${Lv.b[2]}" value="${st.b}"><output id="bO">${fmt(st.b)}</output></div>
+        <div class="eq" id="eqv"></div>
+        <p class="small">Output = rate × input + starting value. In CAD, this is how you program a steady move: a start point and a rate.</p><div id="fb"></div>`;
+    } else if(st.stage==="q1"||st.stage==="q2"){
+      const which=st.stage==="q1"?[Lv.q,Lv.ch]:[Lv.bq,Lv.bch];
+      const w=want();
+      h+=`<div class="eq">${Lv.out} = <span class="m">${fmt(w.m)}</span>${Lv.in} ${w.b<0?"−":"+"} <span class="b">${fmt(Math.abs(w.b))}</span></div>
+        <p><span class="stephead">${st.stage==="q1"?"Step 3":"Step 4"} · What it means</span>${which[0]}</p>
+        <div class="choices">${shuffle(which[1]).map(c=>`<button class="choice" type="button" data-ok="${c[1]}">${c[0]}</button>`).join("")}</div><div id="fb"></div>`;
+    }
+    L.innerHTML=h;
+    if(st.stage==="rate"){$("#chk").addEventListener("click",chkRate);$("#rateIn").addEventListener("keydown",e=>{if(e.key==="Enter")chkRate()})}
+    if(st.stage==="slide"){
+      const upd=()=>{st.m=+$("#mS").value;st.b=+$("#bS").value;$("#mO").textContent=fmt(st.m);$("#bO").textContent=fmt(st.b);
+        $("#eqv").innerHTML=`${Lv.out} = <span class="m">${fmt(st.m)}</span>${Lv.in} ${st.b<0?"−":"+"} <span class="b">${fmt(Math.abs(st.b))}</span>`;
+        const w=want(), hit=Lv.pts.filter(q=>near(st.m*q[0]+st.b,q[1])).length;
+        $("#fb").innerHTML=hit===3?`<div class="fb good">All 3 points hit. Machine calibrated.</div><div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="nx">Continue →</button></div>`:`<div class="fb tip">${hit} of 3 points on the line.${!near(st.m,w.m)?" Set the rate first: you found it in Step 1.":" The rate is right. Now slide the starting value."}</div>`;
+        const nx=$("#nx"); nx&&nx.addEventListener("click",()=>{st.stage="q1";render()});
+        draw();};
+      $("#mS").addEventListener("input",upd);$("#bS").addEventListener("input",upd);upd();
+    }
+    if(st.stage==="q1"||st.stage==="q2"){
+      L.querySelectorAll(".choice").forEach(b=>b.addEventListener("click",()=>{
+        if(b.dataset.ok==="1"){b.classList.add("ok");
+          if(st.stage==="q1"){st.stage="q2";setTimeout(render,reduce?0:500)}
+          else{score("calib",st.first);st.lv++;st.first=true;st.stage="rate";st.m=0;st.b=Lv.b[0];
+            if(st.lv>=LEVELS.length){finish()}else setTimeout(()=>{render();draw()},reduce?0:500)}}
+        else{b.classList.add("no");st.first=false;$("#fb").innerHTML=`<div class="fb tip">Try again. Read the equation: the number in front of ${Lv.in} is the rate, and the number added at the end is the starting value.</div>`}
+      }));
+    }
+    draw();
+  }
+  function chkRate(){
+    const Lv=L0(), v=parseNum($("#rateIn").value), w=want(), p=Lv.pts, el=$("#rateIn");
+    el.classList.remove("ok","no");
+    if(near(v,w.m)){el.classList.add("ok");st.stage="slide";st.m=0;st.b=Lv.b[0];setTimeout(render,reduce?0:400);return}
+    st.first=false; el.classList.add("no");
+    const dy=p[1][1]-p[0][1], dx=p[1][0]-p[0][0];
+    let tip="Rate = (change in output) ÷ (change in input). Try the first two readings.";
+    if(near(v,dy))tip=`${fmt(dy)} is the change in output. Divide by the change in input, ${fmt(dx)}.`;
+    else if(near(v,-w.m))tip="Check the sign. Is the output going up or down?";
+    else if(near(v,dx/dy))tip="Upside down: output change goes on top.";
+    $("#fb").innerHTML=`<div class="fb tip">${tip}</div>`;
+  }
+  function finish(){
+    S.m.calib.done=true;save();
+    $("#L").innerHTML=`<span class="eyebrow">All machines calibrated</span><h3>You wrote 4 linear equations.</h3>
+      <div class="keyidea"><b>Key idea.</b> Every steady machine fits <b>output = rate × input + starting value</b>. The rate is the same anywhere on the line. Next unit, the rate gets a new name: <b>slope</b>.</div>
+      <div class="row">${nextBtn("calib")}</div>`;
+    wireGo($("#L"));
+    $("#R").innerHTML=`<h3>Your four machines</h3><div class="tblwrap"><table class="log"><tr><th>Machine</th><th>Equation</th></tr>${LEVELS.map(Lv=>{const p=Lv.pts,m=(p[1][1]-p[0][1])/(p[1][0]-p[0][0]),b=p[0][1]-m*p[0][0];return `<tr><td style="text-align:left">${Lv.name}</td><td>${Lv.out} = ${fmt(m)}${Lv.in} ${b<0?"−":"+"} ${fmt(Math.abs(b))}</td></tr>`}).join("")}</table></div>`;
+    redraw=null;
+  }
+  function draw(){
+    if(st.lv>=LEVELS.length)return;
+    const Lv=L0(), R=$("#R");
+    if(!$("#cg")){R.innerHTML=`<div class="row" style="justify-content:space-between"><h3>${Lv.name}</h3><span class="pill">${Lv.unit}</span></div><canvas id="cg"></canvas><div class="legend"><span><i style="background:var(--accent)"></i>Your line</span><span><i style="background:var(--ink)"></i>Log readings</span></div>`}
+    else R.querySelector("h3").textContent=Lv.name, R.querySelector(".pill").textContent=Lv.unit;
+    const k=setupCanvas($("#cg"),300),ctx=k.ctx;
+    const f=plotFrame(ctx,k.w,k.h,Lv.X,Lv.Y,{xs:Lv.xs,ys:Lv.ys,xl:Lv.xl,yl:Lv.yl});
+    if(st.stage!=="rate"){
+      const w=st.stage==="slide"?{m:st.m,b:st.b}:want();
+      ctx.save();ctx.beginPath();ctx.rect(f.pad.l,f.pad.t,k.w-f.pad.l-f.pad.r,k.h-f.pad.t-f.pad.b);ctx.clip();
+      ctx.strokeStyle=css("--accent");ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(f.sx(Lv.X[0]),f.sy(w.m*Lv.X[0]+w.b));ctx.lineTo(f.sx(Lv.X[1]),f.sy(w.m*Lv.X[1]+w.b));ctx.stroke();
+      ctx.fillStyle=css("--fil-b");ctx.beginPath();ctx.arc(f.sx(0),f.sy(w.b),6,0,7);ctx.fill();ctx.restore();
+    }
+    Lv.pts.forEach(q=>{const on=st.stage!=="rate"&&near((st.stage==="slide"?st.m:want().m)*q[0]+(st.stage==="slide"?st.b:want().b),q[1]);
+      ctx.fillStyle=on?css("--steady"):css("--ink");ctx.beginPath();ctx.arc(f.sx(q[0]),f.sy(q[1]),6,0,7);ctx.fill();
+      ctx.fillStyle=css("--muted");ctx.font="12px "+css("--mono");ctx.textAlign="left";ctx.fillText(`(${q[0]}, ${fmt(q[1])})`,f.sx(q[0])+8,f.sy(q[1])-8)});
+  }
+  redraw=draw; render();
+};
+
+/* ---------- MISSION 4: SORT ---------- */
+function miniGraph(kind){
+  const pts=[];for(let i=0;i<=20;i++){const x=i/20;let y;
+    if(kind==="up")y=0.15+0.7*x; else if(kind==="down")y=0.85-0.65*x; else if(kind==="flat")y=0.5;
+    else if(kind==="cool")y=0.15+0.7*Math.exp(-3.2*x); else if(kind==="hill")y=0.85-2.6*(x-0.5)*(x-0.5); else y=0.12+0.75*Math.pow(x,2.2);
+    pts.push([10+x*130,85-y*70])}
+  const d=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+  return `<svg viewBox="0 0 150 95" aria-hidden="true"><path d="M10 5 V85 H145" fill="none" stroke="var(--axis)" stroke-width="1.5"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/></svg>`;
+}
+const tbl=(xs,ys)=>`<table><tr><td>x</td>${xs.map(x=>`<td>${x}</td>`).join("")}</tr><tr><td>y</td>${ys.map(y=>`<td>${y}</td>`).join("")}</tr></table>`;
+const CARDS=[
+  {k:"Table",h:tbl([0,1,2,3],[5,8,11,14]),lin:1,why:"Rate is 3 every step."},
+  {k:"Table",h:tbl([0,2,5,6],[1,5,11,13]),lin:1,why:"Uneven steps, but the rate is 2 every time (4÷2, 6÷3, 2÷1)."},
+  {k:"Table",h:tbl([1,2,4,5],[3,5,7,9]),lin:0,why:"The outputs jump by 2 each time, but the steps are 1, 2, 1. Rates: 2, 1, 2."},
+  {k:"Table",h:tbl([0,1,2,3],[1,2,4,8]),lin:0,why:"Doubling. Rates: 1, 2, 4. They keep growing."},
+  {k:"Equation",h:`<div class="mono" style="font-size:20px">y = 4x − 1</div>`,lin:1,why:"Rate × input + start: rate 4, start −1."},
+  {k:"Equation",h:`<div class="mono" style="font-size:20px">y = x² + 2</div>`,lin:0,why:"x² makes a curve. Rates from x = 0: 1, 3, 5…"},
+  {k:"Equation",h:`<div class="mono" style="font-size:20px">y = 7</div>`,lin:1,why:"A flat line. The rate is 0 every time, and 0 is constant."},
+  {k:"Equation",h:`<div class="mono" style="font-size:20px">y = 3(x + 2)</div>`,lin:1,why:"Distribute: y = 3x + 6. Rate 3."},
+  {k:"Graph",h:miniGraph("down"),lin:1,why:"A straight line, even though it goes down."},
+  {k:"Graph",h:miniGraph("cool"),lin:0,why:"Steep at first, then flatter. The rate changes."},
+  {k:"Graph",h:miniGraph("hill"),lin:0,why:"Goes up, then down. The rate changes sign."},
+  {k:"Story",h:`<p>A printer uses <b>12 g</b> of filament every hour.</p>`,lin:1,why:"Same 12 g every hour: constant rate."},
+  {k:"Story",h:`<p>A part cools fast at first, then more and more slowly.</p>`,lin:0,why:"The cooling rate keeps changing."},
+  {k:"Story",h:`<p>The number of views on a video <b>doubles</b> every day.</p>`,lin:0,why:"Doubling adds more each day. You'll study this in Unit 5."}
+];
+routes.sort=function(){
+  const order=shuffle(CARDS.map((c,i)=>i)), placed={}, firstTry={};
+  let sel=null;
+  app.innerHTML=missionHeader("sort")+`
+    <div class="stack">
+      <div class="panel stack"><p>Tap a card, then tap <b>Linear</b> or <b>Nonlinear</b>. For tables, check the rate for each pair. For equations, look for <span class="mono">rate × x + start</span>.</p>
+      <div class="frame">Narrator: <b>"This is (linear / nonlinear) because the rate (stays the same / changes)."</b></div><div id="fb"></div></div>
+      <div class="cards" id="cards"></div>
+      <div class="bins"><button class="bin lin" type="button" id="binL">Linear<small>constant rate</small></button><button class="bin non" type="button" id="binN">Nonlinear<small>rate changes</small></button></div>
+    </div>`;
+  wireGo(app); redraw=null;
+  function render(){
+    $("#cards").innerHTML=order.map(i=>{const c=CARDS[i], p=placed[i];
+      return `<button class="scard ${sel===i?"sel":""} ${p===true?"placed-ok":p===false?"placed-no":""}" type="button" data-i="${i}" ${p===true?"aria-disabled=\"true\"":""}>
+        <span class="kind">${c.k}${p===true?` · <span class="tag" style="color:var(--steady)">${c.lin?"Linear":"Nonlinear"}</span>`:""}</span>${c.h}${p===true?`<span class="small">${c.why}</span>`:""}</button>`}).join("");
+    $("#cards").querySelectorAll(".scard").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.i;if(placed[i]===true)return;sel=i;render()}));
+  }
+  function drop(lin){
+    if(sel==null){$("#fb").innerHTML=`<div class="fb tip">Tap a card first.</div>`;return}
+    const c=CARDS[sel], ok=(c.lin===1)===lin;
+    if(firstTry[sel]===undefined)firstTry[sel]=ok;
+    if(ok){placed[sel]=true;score("sort",firstTry[sel]);$("#fb").innerHTML=`<div class="fb good">${c.lin?"Linear":"Nonlinear"}. ${c.why}</div>`;sel=null}
+    else{placed[sel]=false;$("#fb").innerHTML=`<div class="fb tip">Not this bin. ${c.k==="Table"?"Find the rate for each pair: change in y ÷ change in x.":c.k==="Equation"?"Can you write it as rate × x + start?":c.k==="Graph"?"Is it a straight line?":"Does it change by the same amount every time?"}</div>`}
+    render();
+    if(Object.values(placed).filter(v=>v===true).length===CARDS.length){
+      S.m.sort.done=true;save();
+      const ok1=Object.values(firstTry).filter(Boolean).length;
+      $("#fb").innerHTML=`<div class="fb good">Bin sorted: ${ok1} of ${CARDS.length} right on the first try.</div><div class="row" style="margin-top:10px">${nextBtn("sort")}</div>`;wireGo($("#fb"));
+    }
+  }
+  $("#binL").addEventListener("click",()=>drop(true));$("#binN").addEventListener("click",()=>drop(false));
+  render();
+};
+
+/* ---------- MISSION 5: BOSS ---------- */
+function genBoss(){
+  let m=pick([-4,-3,-2,2,3,4,5]), b=rnd(3,25); if(m<0)b=rnd(25,45);
+  let x=rnd(0,2); const xs=[x]; shuffle([1,2,3,4]).slice(0,3).forEach(s=>{x+=s;xs.push(x)});
+  return {m,b,xs,ys:xs.map(v=>m*v+b)};
+}
+routes.boss=function(){
+  const st={n:0,first:true,cur:genBoss(),okCount:0};
+  const N=3;
+  app.innerHTML=missionHeader("boss")+`<div class="split"><div class="panel stack" id="L"></div><div class="panel stack" id="R"></div></div>`;
+  wireGo(app);
+  function render(){
+    const c=st.cur, L=$("#L");
+    if(st.n>=N){
+      S.m.boss.done=true;save();
+      L.innerHTML=`<span class="eyebrow">All logs repaired</span><h3>${st.okCount} of ${N} repaired on the first try</h3><div class="keyidea"><b>You did it.</b> Two rows were enough to find the rate. A steady machine's rate works anywhere in the table, even across uneven steps.</div><div class="row">${nextBtn("boss")}<button class="btn" type="button" id="again">Repair 3 more</button></div>`;
+      wireGo(L);$("#again").addEventListener("click",()=>routes.boss());$("#R").innerHTML=`<h3>Certified technician</h3><p class="small">Open your report and show it to your teacher.</p>`;redraw=null;return;
+    }
+    L.innerHTML=`<div class="row" style="justify-content:space-between"><span class="eyebrow">Broken log ${st.n+1} of ${N}</span><div class="progressdots">${Array.from({length:N},(_,k)=>`<span class="${k<st.n?"ok":""}"></span>`).join("")}</div></div>
+      <p>This machine is <b>steady</b> (linear), but the log lost two readings. Fill in the blanks, then write the machine's equation.</p>
+      <div class="tblwrap"><table class="log"><tr><th>x</th>${c.xs.map(x=>`<td>${x}</td>`).join("")}</tr>
+      <tr><th>y</th><td>${fmt(c.ys[0])}</td><td class="blank"><input class="rateinput" id="y1" inputmode="decimal" aria-label="Missing y at x = ${c.xs[1]}"></td><td>${fmt(c.ys[2])}</td><td class="blank"><input class="rateinput" id="y3" inputmode="decimal" aria-label="Missing y at x = ${c.xs[3]}"></td></tr></table></div>
+      <div class="row"><span class="mono" style="font-size:20px;font-weight:700">y =</span><input class="rateinput" id="em" inputmode="decimal" aria-label="Rate in the equation"><span class="mono" style="font-size:20px;font-weight:700">x +</span><input class="rateinput" id="eb" inputmode="decimal" aria-label="Starting value in the equation"></div>
+      <p class="small">If the starting value is negative, type it with a minus sign, for example −4.</p>
+      <div class="row"><button class="btn primary" type="button" id="chk">Check the repair</button><button class="btn" type="button" id="hint">Hint</button></div><div id="fb"></div>`;
+    $("#chk").addEventListener("click",chk);
+    $("#hint").addEventListener("click",()=>{st.first=false;$("#fb").innerHTML=`<div class="fb tip">Use the two rows you know: rate = (${fmt(c.ys[2])} − ${fmt(c.ys[0])}) ÷ (${c.xs[2]} − ${c.xs[0]}). Then step from a known row: new y = known y + rate × (change in x).</div>`});
+    drawR(false);
+  }
+  function chk(){
+    const c=st.cur; const fields=[["y1",c.ys[1]],["y3",c.ys[3]],["em",c.m],["eb",c.b]]; let ok=true;
+    fields.forEach(([id,w])=>{const el=$("#"+id),v=parseNum(el.value);el.classList.remove("ok","no");if(near(v,w))el.classList.add("ok");else{ok=false;el.classList.add("no")}});
+    if(ok){if(st.first)st.okCount++;score("boss",st.first);drawR(true);
+      $("#fb").innerHTML=`<div class="fb good">Repaired: y = ${fmt(c.m)}x ${c.b<0?"−":"+"} ${fmt(Math.abs(c.b))}. Every reading is on one straight line.</div><div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="nx">${st.n+1<N?"Next log →":"Finish →"}</button></div>`;
+      $("#nx").addEventListener("click",()=>{st.n++;st.first=true;st.cur=genBoss();render()});}
+    else{st.first=false;const em=parseNum($("#em").value);
+      $("#fb").innerHTML=`<div class="fb tip">${!near(em,c.m)?"Start with the rate. Use the two rows you know.":"Your rate is right. For the blanks: known y + rate × (change in x). For the starting value: work back to x = 0."}</div>`}
+  }
+  function drawR(done){
+    const c=st.cur, R=$("#R");
+    R.innerHTML=`<h3>Log plot</h3><canvas id="bg"></canvas><p class="small">${done?"All four readings line up.":"Only the two known readings are plotted. Where must the missing ones go?"}</p>`;
+    const draw=()=>{const cv=$("#bg");if(!cv)return;const k=setupCanvas(cv,280),ctx=k.ctx;
+      const all=c.ys.concat([c.b]), lo=Math.min(0,...all), hi=Math.max(...all), ys=niceStep((hi-lo)/6);
+      const f=plotFrame(ctx,k.w,k.h,[0,c.xs[3]+1],[Math.floor(lo/ys)*ys,Math.ceil(hi*1.08/ys)*ys||ys],{xs:1,ys,xl:"x",yl:"y"});
+      if(done){ctx.strokeStyle=css("--steady");ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(f.sx(0),f.sy(c.b));ctx.lineTo(f.sx(c.xs[3]+1),f.sy(c.m*(c.xs[3]+1)+c.b));ctx.stroke()}
+      c.xs.forEach((x,i)=>{if(!done&&(i===1||i===3)){ctx.strokeStyle=css("--warn");ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(f.sx(x),f.sy(f.sy?0:0));ctx.lineTo(f.sx(x),f.pad.t);ctx.stroke();ctx.setLineDash([]);return}
+        ctx.fillStyle=css("--accent");ctx.beginPath();ctx.arc(f.sx(x),f.sy(c.ys[i]),6,0,7);ctx.fill()});
+    };
+    redraw=draw;draw();
+  }
+  render();
+};
+
+/* ---------- REPORT ---------- */
+routes.report=function(){
+  redraw=null;
+  const done=MISSIONS.filter(M=>S.m[M.id].done).length;
+  const rows=MISSIONS.map(M=>{const m=S.m[M.id],pct=m.total?Math.round(m.first/m.total*100):null;return {M,m,pct}});
+  const flags=rows.filter(r=>r.m.total&&r.pct<70);
+  app.innerHTML=`<div class="row" style="margin-bottom:16px;justify-content:space-between"><div class="stack" style="gap:4px"><span class="eyebrow">Technician report · ${new Date().toLocaleDateString()}</span><h2>${esc(S.name||"Unnamed technician")}</h2></div><button class="btn" type="button" data-go="home">Mission map</button></div>
+    <div class="stack">
+    <div class="badge ${done===5?"":"partial"}"><svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="24" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 38 L40 14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+      <div><h3>${done===5?"Certified steady-machine inspector":`${done} of 5 missions complete`}</h3><p class="small">${done===5?"You can tell linear from nonlinear in tables, graphs, equations and stories.":"Finish the missions marked below, then show this screen."}</p></div></div>
+    <div class="reportgrid">${rows.map(r=>`<div class="stat"><span class="eyebrow">${r.M.n}</span><b>${r.M.t}</b><span class="big">${r.pct==null?"—":r.pct+"%"}</span><span class="small">${r.m.total?`${r.m.first} of ${r.m.total} right on the first try`:"Not started"} · ${r.m.done?"done":"not done"}</span></div>`).join("")}</div>
+    <div class="panel stack"><h3>What to practice</h3>${flags.length?`<p>Below 70% on the first try: ${flags.map(r=>`<b>${r.M.t}</b>`).join(", ")}. Tracker tags: <span class="mono">${[...new Set(flags.map(r=>r.M.tag))].join(", ")}</span>.</p>`:`<p>${done?"Nothing flagged. Nice work.":"Start a mission to see results."}</p>`}
+    <p class="small">Teacher: first-try scores count only the first attempt on each item. A student who used hints still finishes the mission.</p></div>
+    <div id="turnin"></div>
+    <div class="row"><button class="btn" type="button" id="reset">Start over on this device</button><span id="resetMsg" class="small"></span></div>
+    </div>`;
+  wireGo(app);
+  window.TurnIn&&TurnIn.mount(document.getElementById("turnin"),{lesson:'2.6',module:'Steady or Not? Print Farm Lab',name:S.name,data:()=>({
+    missionsDone:done+" of "+MISSIONS.length,
+    firstTry:(()=>{const a=rows.reduce((s,r)=>s+r.m.first,0),b=rows.reduce((s,r)=>s+r.m.total,0);return b?Math.round(a/b*100)+"%":"none"})(),
+    practice:flags.map(r=>r.M.t).join(", "),
+    tags:[...new Set(flags.map(r=>r.M.tag))].join(", "),
+    missions:rows.map(r=>({name:r.M.t,first:r.m.first,total:r.m.total,pct:r.pct,done:!!r.m.done}))
+  })});
+  let armed=false;
+  $("#reset").addEventListener("click",()=>{if(!armed){armed=true;$("#resetMsg").textContent="Tap again to erase all progress on this device.";return}S=blank();save();go("home")});
+};
+
+updateBar();
+go(location.hash.slice(1)||"home");
+})();
+</script>
+
+</body></html>

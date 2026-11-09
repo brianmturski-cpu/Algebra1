@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script src="../config.js"></script><script src="../turnin.js"></script></head><body style="margin:0">
+<a href="../" style="position:fixed;left:10px;bottom:10px;z-index:50;font:700 14px system-ui,sans-serif;background:#1d1b18;color:#fff;padding:8px 12px;border-radius:999px;text-decoration:none;opacity:.85">&larr; All labs</a>
+<title>Rise &amp; Run Marble Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: a print-farm inspection console. Mission map on the home screen; each mission is a work panel beside a live machine view. Stacks to one column on phones. */
+:root{
+  --bg:#F1F3F7; --surface:#FFFFFF; --sunk:#E6E9F0; --ink:#161A26; --muted:#596074; --line:#D2D7E2;
+  --accent:#2C47C9; --accent-ink:#FFFFFF; --accent-soft:#DFE5FB;
+  --steady:#0A7A68; --steady-soft:#D6EFEA; --glitch:#B8304F; --glitch-soft:#F8DEE5;
+  --warn:#7A5300; --warn-soft:#FBEFD2;
+  --fil-a:#0A7A68; --fil-b:#D35A22; --plate:#262B38; --plate-hi:#3D4456; --grid:#E3E6EE; --axis:#8A91A3;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F121A; --surface:#171B26; --sunk:#1F2431; --ink:#E4E8F2; --muted:#9AA2B6; --line:#2C3242;
+  --accent:#8EA2FF; --accent-ink:#0B1030; --accent-soft:#232C52;
+  --steady:#4CCDB4; --steady-soft:#153630; --glitch:#FF8AA6; --glitch-soft:#3D1A24;
+  --warn:#F2C35B; --warn-soft:#3A2E12;
+  --fil-a:#4CCDB4; --fil-b:#FF8F5A; --plate:#0A0C12; --plate-hi:#2A3040; --grid:#252B3A; --axis:#6E778C; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F121A; --surface:#171B26; --sunk:#1F2431; --ink:#E4E8F2; --muted:#9AA2B6; --line:#2C3242;
+  --accent:#8EA2FF; --accent-ink:#0B1030; --accent-soft:#232C52;
+  --steady:#4CCDB4; --steady-soft:#153630; --glitch:#FF8AA6; --glitch-soft:#3D1A24;
+  --warn:#F2C35B; --warn-soft:#3A2E12;
+  --fil-a:#4CCDB4; --fil-b:#FF8F5A; --plate:#0A0C12; --plate-hi:#2A3040; --grid:#252B3A; --axis:#6E778C; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.65}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(23px,3vw,30px);font-weight:800}
+h3{font-size:19px;font-weight:600}
+p{margin:0}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+header.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header.bar .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:10px}
+.brand{font-family:var(--display);font-weight:800;font-size:19px;display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink)}
+.spacer{flex:1}
+.pill{font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:6px;background:var(--sunk);color:var(--muted)}
+.pill.on{background:var(--accent-soft);color:var(--accent)}
+
+main{padding-block:24px 64px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font-weight:700;color:var(--ink)}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.steady{background:var(--steady-soft);border-color:var(--steady);color:var(--steady)}
+.btn.glitch{background:var(--glitch-soft);border-color:var(--glitch);color:var(--glitch)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,28px)}
+.split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:860px){.split{grid-template-columns:minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:22px;min-width:0}
+.panel.stack p{max-width:62ch}
+
+/* Home */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:28px}
+@media (max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero p.lede{font-size:19px;color:var(--muted);max-width:60ch;margin-top:12px}
+.idcard{display:flex;flex-direction:column;gap:10px}
+.idcard label{font-weight:700}
+.idcard input{min-height:46px;border:1.5px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--bg);width:100%}
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.mcard{display:flex;flex-direction:column;gap:8px;text-align:left;padding:16px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;color:var(--ink);min-height:170px}
+.mcard:hover{border-color:var(--accent)}
+.mcard .num{font-family:var(--mono);font-weight:700;color:var(--accent);font-size:13px;letter-spacing:.08em}
+.mcard h3{font-size:18px}
+.mcard p{color:var(--muted);font-size:15px;flex:1}
+.status{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;align-self:flex-start;padding:3px 8px;border-radius:5px;background:var(--sunk);color:var(--muted)}
+.status.done{background:var(--steady-soft);color:var(--steady)}
+.status.going{background:var(--warn-soft);color:var(--warn)}
+
+/* Key idea box */
+.keyidea{border-left:4px solid var(--steady);background:var(--steady-soft);padding:18px 22px;line-height:1.7;border-radius:0 10px 10px 0}
+.keyidea b{color:var(--steady)}
+.frame{font-size:16px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:14px 18px;line-height:1.6}
+.frame b{color:var(--ink)}
+
+/* Tables */
+.tblwrap{overflow-x:auto}
+table.log{border-collapse:collapse;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:15px;min-width:100%}
+table.log th,table.log td{border:1px solid var(--line);padding:9px 14px;text-align:center;white-space:nowrap}
+table.log th{background:var(--sunk);font-weight:700;text-align:left}
+table.log td.blank{background:var(--warn-soft)}
+.rateinput{width:84px;min-height:40px;border:1.5px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--bg);text-align:center;font-family:var(--mono)}
+.rateinput.ok{border-color:var(--steady);background:var(--steady-soft)}
+.rateinput.no{border-color:var(--glitch);background:var(--glitch-soft)}
+.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.pair{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.pair .lbl{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.fb{border-radius:8px;padding:14px 18px;font-weight:700;line-height:1.55}
+.fb.good{background:var(--steady-soft);color:var(--steady)}
+.fb.bad{background:var(--glitch-soft);color:var(--glitch)}
+.fb.tip{background:var(--warn-soft);color:var(--warn)}
+.progressdots{display:flex;gap:6px}
+.progressdots span{width:14px;height:14px;border-radius:4px;background:var(--sunk);border:1px solid var(--line)}
+.progressdots span.ok{background:var(--steady);border-color:var(--steady)}
+.progressdots span.miss{background:var(--warn);border-color:var(--warn)}
+
+canvas{display:block;width:100%;max-width:100%;border-radius:10px;background:var(--bg);touch-action:none}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+
+/* Sliders */
+.slider{display:grid;grid-template-columns:120px minmax(0,1fr) 70px;gap:10px;align-items:center}
+.slider input[type=range]{width:100%;accent-color:var(--accent)}
+.slider output{font-family:var(--mono);font-weight:700;text-align:right}
+@media (max-width:480px){.slider{grid-template-columns:minmax(0,1fr) 64px}.slider label{grid-column:1/-1}}
+.eq{font-family:var(--mono);font-size:22px;font-weight:700;padding:10px 14px;border-radius:8px;background:var(--sunk)}
+.eq .m{color:var(--accent)} .eq .b{color:var(--fil-b)}
+.choices{display:flex;flex-direction:column;gap:12px}
+.choice{text-align:left;min-height:48px;padding:12px 16px;line-height:1.5;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;color:var(--ink)}
+.choice:hover{border-color:var(--accent)}
+.choice.ok{border-color:var(--steady);background:var(--steady-soft)}
+.choice.no{border-color:var(--glitch);background:var(--glitch-soft)}
+
+/* Sort */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.scard{border:1.5px solid var(--line);border-radius:10px;background:var(--surface);padding:10px;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:120px;text-align:left;color:var(--ink)}
+.scard.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.scard.placed-ok{border-color:var(--steady);background:var(--steady-soft);cursor:default}
+.scard.placed-no{border-color:var(--glitch);background:var(--glitch-soft)}
+.scard .kind{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.scard .tag{font-family:var(--mono);font-size:12px;font-weight:700}
+.scard table{border-collapse:collapse;font-family:var(--mono);font-size:13px}
+.scard td{border:1px solid var(--line);padding:2px 6px;text-align:center}
+.scard svg{width:100%;height:auto;max-width:150px}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:sticky;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:3}
+.bin{min-height:64px;border-radius:12px;border:2px dashed;font-family:var(--display);font-weight:800;font-size:18px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bin small{font-family:var(--body);font-weight:400;font-size:13px}
+.bin.lin{border-color:var(--steady);background:var(--steady-soft);color:var(--steady)}
+.bin.non{border-color:var(--glitch);background:var(--glitch-soft);color:var(--glitch)}
+
+/* Report */
+.reportgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--surface);display:flex;flex-direction:column;gap:4px}
+.stat .big{font-family:var(--mono);font-size:28px;font-weight:700}
+.badge{display:flex;gap:16px;align-items:center;padding:18px;border-radius:12px;border:2px solid var(--steady);background:var(--steady-soft)}
+.badge.partial{border-color:var(--warn);background:var(--warn-soft)}
+.small{font-size:15px;color:var(--muted);line-height:1.55}
+/* Mission directions */
+.howto{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:20px clamp(18px,3vw,28px);margin-bottom:28px}
+.howto summary{font-family:var(--display);font-weight:800;font-size:20px;cursor:pointer;list-style-position:outside}
+.howto .goal{margin:12px 0 0;color:var(--muted);max-width:70ch}
+.howto ol{margin:16px 0 0;padding-left:0;list-style:none;counter-reset:st;display:flex;flex-direction:column;gap:14px;max-width:78ch}
+.howto li{counter-increment:st;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+.howto li::before{content:counter(st);font-family:var(--mono);font-weight:700;font-size:15px;width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.howto .tipline{margin-top:18px;padding:14px 18px;border-radius:8px;background:var(--warn-soft);color:var(--ink);max-width:78ch}
+.howto .tipline b:first-child{color:var(--warn)}
+.stack > div:empty{display:none}
+#cls .row{margin-top:14px}
+.stephead{display:block;font-family:var(--display);font-weight:800;font-size:18px;color:var(--accent);margin-bottom:6px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+/* ---- Block 3.1 additions: four slope bins, marble run ---- */
+:root{--pos:#0A7A68;--pos-soft:#D6EFEA;--neg:#B8304F;--neg-soft:#F8DEE5;--zero:#2C47C9;--zero-soft:#DFE5FB;--und:#7A5300;--und-soft:#FBEFD2;--rise:#D35A22;--run:#2C47C9;--marble:#C2410C}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pos:#4CCDB4;--pos-soft:#153630;--neg:#FF8AA6;--neg-soft:#3D1A24;--zero:#8EA2FF;--zero-soft:#232C52;--und:#F2C35B;--und-soft:#3A2E12;--rise:#FF8F5A;--run:#8EA2FF;--marble:#FF9B6A}}
+:root[data-theme="dark"]{--pos:#4CCDB4;--pos-soft:#153630;--neg:#FF8AA6;--neg-soft:#3D1A24;--zero:#8EA2FF;--zero-soft:#232C52;--und:#F2C35B;--und-soft:#3A2E12;--rise:#FF8F5A;--run:#8EA2FF;--marble:#FF9B6A}
+.bins4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;position:sticky;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:3}
+@media (max-width:640px){.bins4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bin.pos{border-color:var(--pos);background:var(--pos-soft);color:var(--pos)}
+.bin.neg{border-color:var(--neg);background:var(--neg-soft);color:var(--neg)}
+.bin.zero{border-color:var(--zero);background:var(--zero-soft);color:var(--zero)}
+.bin.und{border-color:var(--und);background:var(--und-soft);color:var(--und)}
+.inrow{display:flex;gap:14px;flex-wrap:wrap;align-items:end}
+.inrow label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:15px}
+.ptbox{white-space:nowrap;font-family:var(--mono);font-size:20px;font-weight:700;padding:10px 16px;border-radius:8px;background:var(--sunk);display:inline-block}
+.ptbox .a{color:var(--run)} .ptbox .b{color:var(--rise)}
+table.seg{border-collapse:collapse;font-family:var(--mono);font-size:15px;width:100%}
+table.seg th,table.seg td{border:1px solid var(--line);padding:6px 5px;text-align:center;white-space:nowrap}
+table.seg th{background:var(--sunk)}
+table.seg td.ok{background:var(--steady-soft);color:var(--steady);font-weight:700}
+table.seg td.no{color:var(--muted)}
+.coord{width:46px;min-height:38px;border:1.5px solid var(--line);border-radius:6px;padding:2px 4px;background:var(--bg);text-align:center;font-family:var(--mono)}
+.split.wide{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media (max-width:860px){.split.wide{grid-template-columns:minmax(0,1fr)}}
+.ctxcard{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+</style>
+
+<header class="bar">
+  <div class="wrap">
+    <button class="brand" id="homeBtn" type="button" aria-label="Back to the mission map">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 6 L12 10 L16 18 L23 21" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="4" r="2.6" fill="currentColor"/></svg>
+      Rise &amp; Run
+    </button>
+    <span class="spacer"></span>
+    <span class="pill" id="whoPill">Designer: —</span>
+    <span class="pill on" id="progPill">0 / 5 missions</span>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const app=$("#app");
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const neg=s=>String(s).replace(/-/g,"−");
+const fmt=n=>{if(Number.isInteger(n))return neg(n);return neg(Math.round(n*100)/100)};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+function frac(n,d){if(d===0)return "undefined";if(n===0)return "0";const s=(n<0)!==(d<0)?"−":"";n=Math.abs(n);d=Math.abs(d);const g=gcd(n,d);n/=g;d/=g;return d===1?s+n:s+n+"/"+d}
+const UND="U";
+function parseNum(s){
+  if(s==null)return NaN; s=String(s).trim().toLowerCase().replace(/[−–—]/g,"-").replace(/\s+/g,"").replace(/,/g,"");
+  if(!s)return NaN;
+  if(/^(undefined|undef|und|u|none|nos?lope)$/.test(s))return UND;
+  const f=s.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/); if(f){const d=+f[2];return d===0?UND:+f[1]/d}
+  if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s))return NaN; return +s;
+}
+const near=(a,b)=>{if(a===UND||b===UND)return a===b;return typeof a==="number"&&Math.abs(a-b)<0.011};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pt=(p)=>`(${neg(p[0])}, ${neg(p[1])})`;
+
+/* ---------- state ---------- */
+const KEY="rise-and-run-v1";
+const IDS=["stairs","kinds","formula","marble","spec"];
+const blank=()=>({name:"",m:Object.fromEntries(IDS.map(i=>[i,{done:false,first:0,total:0}]))});
+let S=blank();
+try{const raw=localStorage.getItem(KEY); if(raw){const p=JSON.parse(raw); if(p&&p.m)S=Object.assign(blank(),p,{m:Object.assign(blank().m,p.m)})}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} updateBar()}
+function updateBar(){
+  $("#whoPill").textContent="Designer: "+(S.name||"—");
+  $("#progPill").textContent=Object.values(S.m).filter(x=>x.done).length+" / 5 missions";
+}
+function score(id,firstTry){const m=S.m[id];m.total++;if(firstTry)m.first++;save()}
+function finishMission(id){S.m[id].done=true;save()}
+
+const MISSIONS=[
+  {id:"stairs",n:"Mission 1",t:"Count the Staircase",d:"A ramp crosses the design grid. Count the rise and the run between two points, then find the slope.",tag:"slope-graph"},
+  {id:"kinds",n:"Mission 2",t:"Four Kinds of Slope",d:"Uphill, downhill, flat or straight down? Sort 14 ramps into the right bin.",tag:"slope-kinds"},
+  {id:"formula",n:"Mission 3",t:"No Grid? No Problem",d:"Only two points, no picture. Use the slope formula to find how steep the ramp is.",tag:"slope-formula"},
+  {id:"marble",n:"Mission 4",t:"Build the Marble Run",d:"Drag the ramp ends to match each slope on the spec. Land the marble in the cup.",tag:"slope-graph"},
+  {id:"spec",n:"Mission 5",t:"Read the Spec Sheet",d:"Slope in the real world. Find it from two readings and say what it means, with units.",tag:"rate"}
+];
+
+const HOWTO={
+ stairs:{goal:"Find the slope of 5 ramps by counting squares on the grid.",
+  steps:["Find point <b>A</b> (left) and point <b>B</b> (right) on the line.",
+   "Count the <b>run</b>: how many squares you move <b>right</b> to get from A to B.",
+   "Count the <b>rise</b>: how many squares you move <b>up</b> (positive) or <b>down</b> (negative).",
+   "Slope = <b>rise ÷ run</b>. Type the rise, the run and the slope, then press <b>Check</b>.",
+   "Do all 5 ramps. Copy each one onto your Lab Sheet."],
+  tip:"<b>Narrator:</b> say it as a sentence, for example \"From A to B the ramp goes down 3 and right 6, so the slope is −3/6, which is −1/2.\""},
+ kinds:{goal:"Sort all 14 cards into Positive, Negative, Zero or Undefined.",
+  steps:["Tap a card. It gets a blue outline.",
+   "Picture the ramp. Reading left to right, does it go <b>uphill</b>, <b>downhill</b>, stay <b>flat</b>, or go <b>straight down</b>?",
+   "Tap the matching bin at the bottom of the screen.",
+   "Right: the card turns green and explains why. Wrong: read the tip and try again.",
+   "Keep going until every card is sorted."],
+  tip:"<b>Zero vs. undefined:</b> a flat shelf has rise 0, so the slope is 0 ÷ run = <b>0</b>. A straight drop has run 0, and you can't divide by 0, so the slope is <b>undefined</b>."},
+ formula:{goal:"Find the slope of 6 ramps from their coordinates. There is no grid to count on.",
+  steps:["Pick which point is Point 1 and which is Point 2.",
+   "Change in y = <b>y₂ − y₁</b>. Type it.",
+   "Change in x = <b>x₂ − x₁</b>. Use the <b>same order</b>. Type it.",
+   "Slope = change in y ÷ change in x. Type it (fractions like −3/4 are fine). If the change in x is 0, type <b>undefined</b>.",
+   "Press <b>Check</b>. The ramp is drawn so the Checker can see it."],
+  tip:"<b>Watch the signs:</b> subtracting a negative adds. 3 − (−2) = 5. Write the subtraction out before you type."},
+ marble:{goal:"Build 3 marble runs from the spec sheet. Every ramp must match its slope, and the marble must land in the cup.",
+  steps:["Read the spec: each ramp has a <b>target slope</b>.",
+   "Drag the round handle at the end of ramp 1 (or type its end point). The table shows your rise, run and slope.",
+   "When a ramp's slope matches, its row turns green. Then do ramp 2 and ramp 3.",
+   "The last ramp has to end at the <b>cup</b>. If it misses, keep the same slope but make the ramp longer or shorter.",
+   "Press <b>Release the marble</b>."],
+  tip:"<b>Same slope, different size:</b> −1/2 is also −2/4 and −3/6. Down 1, right 2 and down 3, right 6 are the same steepness."},
+ spec:{goal:"Find the slope from two readings, then pick what it means. Do 4 spec sheets.",
+  steps:["Read the two readings in the table.",
+   "Slope = change in the output ÷ change in the input. Type it.",
+   "Pick the sentence that says what the slope means, with units.",
+   "Press <b>Check</b>.",
+   "Write the slope and its meaning on your Lab Sheet."],
+  tip:"<b>Units:</b> the slope's unit is (output unit) <b>per</b> (input unit), like grams per hour or mm per minute. Negative means it goes down."}
+};
+function howto(id){const h=HOWTO[id];return `<details class="howto" open><summary>How to do this mission</summary><p class="goal"><b>Your goal:</b> ${h.goal}</p><ol>${h.steps.map(x=>`<li><span>${x}</span></li>`).join("")}</ol><p class="tipline">${h.tip}</p></details>`}
+
+/* ---------- router ---------- */
+const routes={};
+function go(id){
+  window.scrollTo(0,0); redraw=null; if(anim){cancelAnimationFrame(anim);anim=null}
+  (routes[id]||routes.home)();
+  try{if(id&&id!=="home"&&routes[id])history.replaceState(null,"","#"+id);else history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+}
+$("#homeBtn").addEventListener("click",()=>go("home"));
+window.addEventListener("hashchange",()=>go(location.hash.slice(1)||"home"));
+function missionHeader(id){
+  const M=MISSIONS.find(m=>m.id===id);
+  return `<div class="row" style="margin-bottom:20px;justify-content:space-between">
+    <div class="stack" style="gap:4px"><span class="eyebrow">${M.n} of 5</span><h2>${M.t}</h2></div>
+    <button class="btn" type="button" data-go="home">Mission map</button></div>${howto(id)}`;
+}
+function wireGo(root){root.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)))}
+function nextBtn(id){
+  const i=MISSIONS.findIndex(m=>m.id===id);
+  return i<MISSIONS.length-1?`<button class="btn primary" type="button" data-go="${MISSIONS[i+1].id}">Next: ${MISSIONS[i+1].t} →</button>`:`<button class="btn primary" type="button" data-go="report">See my report →</button>`;
+}
+function dots(n,res){return `<div class="progressdots" aria-label="Progress">${Array.from({length:n},(_,k)=>`<span class="${res[k]===true?"ok":res[k]===false?"miss":""}"></span>`).join("")}</div>`}
+
+/* ---------- HOME ---------- */
+routes.home=function(){
+  const n=Object.values(S.m).filter(x=>x.done).length;
+  app.innerHTML=`
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Algebra 1 · Block 3.1 · Slope</span>
+      <h1 style="margin-top:8px">How steep is it? Give it a number.</h1>
+      <p class="lede">You're designing a 3D-printed marble run. Every ramp needs a <b>slope</b>: how far it goes up or down for each step to the right. Slope = <b>rise ÷ run</b>. It's the same steady rate of change you found in 2.6, now on the design grid.</p>
+    </div>
+    <div class="panel idcard">
+      <label for="nameIn">Designer name</label>
+      <input id="nameIn" maxlength="30" autocomplete="off" placeholder="First name" value="${esc(S.name)}">
+      <p class="small">Your progress saves on this device. Work in order: each mission uses the one before it.</p>
+      <button class="btn primary" type="button" id="startBtn">${n?"Continue":"Start Mission 1"}</button>
+    </div>
+  </section>
+  <div class="missions">${MISSIONS.map(M=>{const m=S.m[M.id];const st=m.done?'<span class="status done">Approved</span>':(m.total?'<span class="status going">In progress</span>':'<span class="status">Not started</span>');
+    return `<button class="mcard" type="button" data-go="${M.id}"><span class="num">${M.n.toUpperCase()}</span><h3>${M.t}</h3><p>${M.d}</p>${st}</button>`}).join("")}
+    <button class="mcard" type="button" data-go="report"><span class="num">REPORT</span><h3>My design report</h3><p>Your results for every mission. Show this screen to your teacher at the end.</p><span class="status ${n===5?'done':''}">${n}/5 done</span></button>
+  </div>`;
+  const ni=$("#nameIn");
+  ni.addEventListener("input",()=>{S.name=ni.value.trim();save()});
+  $("#startBtn").addEventListener("click",()=>{S.name=ni.value.trim();save();const nxt=MISSIONS.find(M=>!S.m[M.id].done);go(nxt?nxt.id:"report")});
+  wireGo(app);
+};
+
+/* ---------- canvas helpers ---------- */
+let redraw=null, anim=null;
+window.addEventListener("resize",()=>{redraw&&redraw()});
+if(window.matchMedia)matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{redraw&&redraw()});
+new MutationObserver(()=>{redraw&&redraw()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+function setupCanvas(cv,h){
+  const dpr=window.devicePixelRatio||1, w=cv.clientWidth||600;
+  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv.style.height=h+"px";
+  const ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); return {ctx,w,h};
+}
+// square-cell grid; returns mappers
+function grid(cv,X,Y,maxH){
+  const w0=cv.clientWidth||600, pad=26;
+  const cell=Math.min((w0-2*pad)/(X[1]-X[0]), (maxH-2*pad)/(Y[1]-Y[0]));
+  const h=Math.round(cell*(Y[1]-Y[0])+2*pad);
+  const {ctx,w}=setupCanvas(cv,h);
+  const ox=(w-cell*(X[1]-X[0]))/2;
+  const sx=x=>ox+(x-X[0])*cell, sy=y=>pad+(Y[1]-y)*cell;
+  ctx.clearRect(0,0,w,h);
+  ctx.lineWidth=1; ctx.strokeStyle=css("--grid");
+  for(let x=X[0];x<=X[1];x++){ctx.beginPath();ctx.moveTo(sx(x),sy(Y[0]));ctx.lineTo(sx(x),sy(Y[1]));ctx.stroke()}
+  for(let y=Y[0];y<=Y[1];y++){ctx.beginPath();ctx.moveTo(sx(X[0]),sy(y));ctx.lineTo(sx(X[1]),sy(y));ctx.stroke()}
+  ctx.strokeStyle=css("--axis"); ctx.lineWidth=1.6;
+  const ax=Math.min(Math.max(0,X[0]),X[1]), ay=Math.min(Math.max(0,Y[0]),Y[1]);
+  ctx.beginPath();ctx.moveTo(sx(X[0]),sy(ay));ctx.lineTo(sx(X[1]),sy(ay));ctx.stroke();
+  ctx.beginPath();ctx.moveTo(sx(ax),sy(Y[0]));ctx.lineTo(sx(ax),sy(Y[1]));ctx.stroke();
+  ctx.fillStyle=css("--muted"); ctx.font="11px "+css("--mono");
+  const step=(X[1]-X[0])>14?2:1;
+  ctx.textAlign="center";
+  for(let x=X[0];x<=X[1];x+=step){if(x===ax)continue;ctx.fillText(fmt(x),sx(x),Math.min(sy(ay)+14,h-4))}
+  ctx.textAlign="right";
+  for(let y=Y[0];y<=Y[1];y+=step){if(y===ay)continue;ctx.fillText(fmt(y),Math.max(sx(ax)-5,22),sy(y)+4)}
+  return {ctx,w,h,sx,sy,cell,X,Y};
+}
+function dot(g,p,col,label){const {ctx}=g;ctx.fillStyle=col;ctx.beginPath();ctx.arc(g.sx(p[0]),g.sy(p[1]),7,0,7);ctx.fill();
+  if(label){ctx.font="bold 15px "+css("--body");ctx.textAlign="left";ctx.fillText(label,g.sx(p[0])+9,g.sy(p[1])-9)}}
+function fullLine(g,a,b,col,wd){const {ctx}=g;ctx.strokeStyle=col;ctx.lineWidth=wd||3;ctx.beginPath();
+  if(a[0]===b[0]){ctx.moveTo(g.sx(a[0]),g.sy(g.Y[0]));ctx.lineTo(g.sx(a[0]),g.sy(g.Y[1]))}
+  else{const m=(b[1]-a[1])/(b[0]-a[0]),f=x=>a[1]+m*(x-a[0]);ctx.moveTo(g.sx(g.X[0]),g.sy(f(g.X[0])));ctx.lineTo(g.sx(g.X[1]),g.sy(f(g.X[1])))}
+  const path=new Path2D();path.rect(g.sx(g.X[0]),g.sy(g.Y[1]),g.sx(g.X[1])-g.sx(g.X[0]),g.sy(g.Y[0])-g.sy(g.Y[1]));ctx.save();ctx.clip(path);ctx.stroke();ctx.restore()}
+function arrow(g,p,q,col,label,side){const {ctx}=g,x1=g.sx(p[0]),y1=g.sy(p[1]),x2=g.sx(q[0]),y2=g.sy(q[1]);
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=3.5;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  const a=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-11*Math.cos(a-.45),y2-11*Math.sin(a-.45));ctx.lineTo(x2-11*Math.cos(a+.45),y2-11*Math.sin(a+.45));ctx.fill();
+  ctx.font="bold 14px "+css("--mono");
+  if(side==="below"){ctx.textAlign="center";ctx.fillText(label,(x1+x2)/2,y1+(y2>=y1?18:18))}
+  else{ctx.textAlign="left";ctx.fillText(label,x2+8,(y1+y2)/2+5)}}
+
+/* ---------- MISSION 1: STAIRS ---------- */
+function genStair(prev){
+  for(let t=0;t<200;t++){
+    const run=rnd(1,6), rise=pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]);
+    if(prev.some(p=>p.rise*run===rise*p.run))continue;
+    const x1=rnd(-6,6-run), lo=Math.max(-6,-6-rise), hi=Math.min(6,6-rise); if(lo>hi)continue;
+    const y1=rnd(lo,hi); return {a:[x1,y1],b:[x1+run,y1+rise],run,rise};
+  }
+  return {a:[-2,-1],b:[2,1],run:4,rise:2};
+}
+routes.stairs=function(){
+  const N=5; const st={n:0,first:true,res:[],items:[]};
+  st.items.push(genStair([]));
+  function cur(){return st.items[st.n]}
+  function render(){
+    if(st.n>=N){finishMission("stairs");
+      app.innerHTML=missionHeader("stairs")+`<div class="panel stack"><div class="fb good">Approved. Slope = rise ÷ run, counted from left to right. Uphill ramps have positive slope. Downhill ramps have negative slope.</div><div class="row">${nextBtn("stairs")}<button class="btn" type="button" id="again">Do 5 more</button></div></div>`;
+      wireGo(app);$("#again").addEventListener("click",()=>{st.n=0;st.res=[];st.items=[genStair([])];st.first=true;render()});return}
+    const c=cur();
+    app.innerHTML=missionHeader("stairs")+`<div class="split">
+      <div class="panel stack"><div class="row" style="justify-content:space-between"><span class="eyebrow">Ramp ${st.n+1} of ${N}</span>${dots(N,st.res)}</div>
+        <p>The ramp goes through <span class="ptbox"><span class="a">A ${pt(c.a)}</span></span> and <span class="ptbox"><span class="b">B ${pt(c.b)}</span></span>. Count from A to B.</p>
+        <div class="inrow">
+          <label for="inRun">Run (right)<input id="inRun" class="rateinput" inputmode="text" autocomplete="off"></label>
+          <label for="inRise">Rise (up + / down −)<input id="inRise" class="rateinput" inputmode="text" autocomplete="off"></label>
+          <label for="inM">Slope<input id="inM" class="rateinput" inputmode="text" autocomplete="off"></label>
+        </div>
+        <div class="row"><button class="btn primary" type="button" id="chk">Check</button><button class="btn" type="button" id="hint">Show the staircase</button></div>
+        <div id="fb"></div>
+      </div>
+      <div class="panel stack"><h3>Design grid</h3><canvas id="cv"></canvas><p class="small">Each square is 1 unit.</p></div></div>`;
+    wireGo(app);
+    let showStairs=false;
+    const draw=()=>{const cv=$("#cv");if(!cv)return;const g=grid(cv,[-7,7],[-7,7],440);
+      fullLine(g,c.a,c.b,css("--steady"),3);
+      if(showStairs){const corner=[c.b[0],c.a[1]];arrow(g,c.a,corner,css("--run"),"run "+c.run,"below");arrow(g,corner,c.b,css("--rise"),"rise "+neg(c.rise),"right")}
+      dot(g,c.a,css("--run"),"A");dot(g,c.b,css("--rise"),"B")};
+    redraw=draw;draw();
+    $("#hint").addEventListener("click",()=>{showStairs=true;st.first=false;draw();
+      $("#fb").innerHTML=`<div class="fb tip">Start at A. Go right to get under or over B: that's the run. Then go up or down to B: that's the rise.</div>`});
+    $("#chk").addEventListener("click",()=>{
+      const r=parseNum($("#inRun").value), u=parseNum($("#inRise").value), m=parseNum($("#inM").value);
+      const okRun=r===c.run, okRise=u===c.rise, okM=near(m,c.rise/c.run);
+      [["#inRun",okRun],["#inRise",okRise],["#inM",okM]].forEach(([s,o])=>{const el=$(s);el.classList.remove("ok","no");el.classList.add(o?"ok":"no")});
+      if(okRun&&okRise&&okM){score("stairs",st.first);st.res[st.n]=st.first;showStairs=true;draw();
+        $("#fb").innerHTML=`<div class="fb good">Yes. Rise ${neg(c.rise)} over run ${c.run}: slope = ${neg(c.rise)}/${c.run}${frac(c.rise,c.run)!==neg(c.rise)+"/"+c.run?" = "+frac(c.rise,c.run):""}. ${c.rise>0?"Uphill, so positive.":"Downhill, so negative."}</div><div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="nx">${st.n+1<N?"Next ramp →":"Finish →"}</button></div>`;
+        $("#nx").addEventListener("click",()=>{st.n++;st.first=true;if(st.n<N)st.items.push(genStair(st.items));render()});}
+      else{if(st.first){st.first=false}
+        let tip="Check each box marked red.";
+        if(!okRise&&u===-c.rise)tip="Check the sign of the rise. Reading left to right, does the ramp go up (+) or down (−)?";
+        else if(!okRun&&r===c.rise&&u===c.run)tip="Rise and run are swapped. Run goes across (right). Rise goes up or down.";
+        else if(okRun&&okRise&&!okM&&near(m,c.run/c.rise))tip="Your fraction is upside down. Slope is rise ÷ run, so the rise goes on top.";
+        else if(okRun&&okRise)tip="Rise and run are right. Now divide: rise ÷ run. A fraction like −2/3 is fine.";
+        $("#fb").innerHTML=`<div class="fb tip">${tip}</div>`}
+    });
+  }
+  render();
+};
+
+/* ---------- MISSION 2: FOUR KINDS ---------- */
+function miniSvg(kind){
+  const L={pos:"M14 92 L106 18",neg:"M14 22 L106 96",zero:"M10 58 L110 58",und:"M62 8 L62 108",pos2:"M20 100 L100 60",neg2:"M40 10 L80 110"}[kind];
+  return `<svg viewBox="0 0 120 116" aria-hidden="true"><g stroke="var(--grid)" stroke-width="1">${[20,40,60,80,100].map(v=>`<line x1="${v}" y1="4" x2="${v}" y2="112"/><line x1="4" y1="${v}" x2="116" y2="${v}"/>`).join("")}</g><line x1="4" y1="60" x2="116" y2="60" stroke="var(--axis)" stroke-width="1.5"/><line x1="60" y1="4" x2="60" y2="112" stroke="var(--axis)" stroke-width="1.5"/><path d="${L}" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" fill="none"/></svg>`;
+}
+const CARDS=[
+  {k:"pos",type:"Graph",html:miniSvg("pos"),why:"Reading left to right, the line goes uphill. Positive slope."},
+  {k:"pos",type:"Points",html:`<span class="mono">(1, 2) and (4, 8)</span>`,why:"Rise 6, run 3. Slope 6/3 = 2, positive."},
+  {k:"pos",type:"Equation",html:`<span class="mono">y = 2x − 5</span>`,why:"The number in front of x is the slope: 2, positive."},
+  {k:"pos",type:"Story",html:"A print tower grows 3 mm every minute.",why:"Height goes up as time goes on. Positive slope: +3 mm per minute."},
+  {k:"neg",type:"Graph",html:miniSvg("neg"),why:"Reading left to right, the line goes downhill. Negative slope."},
+  {k:"neg",type:"Points",html:`<span class="mono">(−2, 5) and (2, −3)</span>`,why:"Rise −8, run 4. Slope −8/4 = −2, negative."},
+  {k:"neg",type:"Equation",html:`<span class="mono">y = −x + 4</span>`,why:"The slope is −1, negative."},
+  {k:"neg",type:"Story",html:"A filament spool loses 12 g every hour.",why:"Weight goes down as time goes on. Negative slope: −12 g per hour."},
+  {k:"zero",type:"Graph",html:miniSvg("zero"),why:"A flat line. Rise is 0, so slope = 0 ÷ run = 0."},
+  {k:"zero",type:"Points",html:`<span class="mono">(−3, 4) and (5, 4)</span>`,why:"Same y-value. Rise 0, run 8. Slope 0/8 = 0."},
+  {k:"zero",type:"Equation",html:`<span class="mono">y = 6</span>`,why:"y is always 6. A flat line with slope 0. (In 2.6 we said y = 7 was linear: rate 0.)"},
+  {k:"und",type:"Graph",html:miniSvg("und"),why:"Straight up and down. Run is 0, and you can't divide by 0. Undefined."},
+  {k:"und",type:"Points",html:`<span class="mono">(3, −1) and (3, 6)</span>`,why:"Same x-value. Run 0. Rise 7 ÷ 0 can't be done: undefined."},
+  {k:"und",type:"Story",html:"A drop chute: the marble falls straight down 20 cm with no sideways move.",why:"No run at all, only a drop. Undefined slope."}
+];
+const BINS={pos:"Positive",neg:"Negative",zero:"Zero",und:"Undefined"};
+const BINSUB={pos:"uphill ↗",neg:"downhill ↘",zero:"flat →",und:"straight down ↓"};
+routes.kinds=function(){
+  const order=shuffle(CARDS.map((_,i)=>i)); const placed={}; let sel=null; const tried={};
+  function render(){
+    const left=order.filter(i=>!placed[i]).length;
+    app.innerHTML=missionHeader("kinds")+`<div class="stack">
+      <div class="row" style="justify-content:space-between"><span class="eyebrow">${14-left} of 14 sorted</span></div>
+      <div id="fb"></div>
+      <div class="cards">${order.map(i=>{const c=CARDS[i],p=placed[i];
+        return `<button type="button" class="scard ${p?"placed-ok":""} ${sel===i?"sel":""}" data-i="${i}" ${p?"disabled":""}><span class="kind">${c.type}</span>${c.html}${p?`<span class="tag">${BINS[c.k]}</span>`:""}</button>`}).join("")}</div>
+      ${left?`<div class="bins4">${Object.keys(BINS).map(k=>`<button type="button" class="bin ${k}" data-bin="${k}">${BINS[k]}<small>${BINSUB[k]}</small></button>`).join("")}</div>`:`<div class="panel stack"><div class="fb good">Approved. Uphill: positive. Downhill: negative. Flat: zero. Straight down: undefined.</div><div class="row">${nextBtn("kinds")}</div></div>`}
+    </div>`;
+    wireGo(app);
+    app.querySelectorAll(".scard:not([disabled])").forEach(b=>b.addEventListener("click",()=>{sel=+b.dataset.i;render()}));
+    app.querySelectorAll("[data-bin]").forEach(b=>b.addEventListener("click",()=>{
+      if(sel==null){$("#fb").innerHTML=`<div class="fb tip">Tap a card first, then tap a bin.</div>`;return}
+      const c=CARDS[sel], k=b.dataset.bin;
+      if(k===c.k){score("kinds",!tried[sel]);placed[sel]=true;const msg=c.why;sel=null;
+        if(order.every(i=>placed[i]))finishMission("kinds");
+        render();$("#fb").innerHTML=`<div class="fb good">${msg}</div>`}
+      else{tried[sel]=true;
+        let tip="Not that bin. Picture the ramp from left to right.";
+        if((k==="zero"&&c.k==="und")||(k==="und"&&c.k==="zero"))tip="Close. Flat (same y) means rise 0, so slope 0. Straight down (same x) means run 0, so undefined.";
+        else if(c.type==="Points")tip="Find the rise and the run between the two points. Which one is 0, if any? What's the sign?";
+        else if(c.type==="Equation")tip="In y = mx + b, the slope is m. If there's no x at all, the line is flat.";
+        $("#fb").innerHTML=`<div class="fb tip">${tip}</div>`}
+    }));
+  }
+  render();
+};
+
+/* ---------- MISSION 3: FORMULA ---------- */
+function genFormula(type){
+  for(let t=0;t<300;t++){
+    let x1=rnd(-8,8),y1=rnd(-8,8),x2=rnd(-8,8),y2=rnd(-8,8);
+    if(type==="zero")y2=y1; if(type==="und")x2=x1;
+    if(x1===x2&&y1===y2)continue;
+    const dx=x2-x1,dy=y2-y1;
+    if(type==="zero"&&dx===0)continue;
+    if(type!=="zero"&&dy===0)continue;
+    if(type!=="und"&&dx===0)continue;
+    const m=dx?dy/dx:UND;
+    if(type==="int"&&(!Number.isInteger(m)||m<=0))continue;
+    if(type==="negint"&&(!Number.isInteger(m)||m>=0))continue;
+    if(type==="frac"&&(Number.isInteger(m)||m<0))continue;
+    if(type==="negfrac"&&(m===UND||Number.isInteger(m)||m>0))continue;
+    if(type!=="zero"&&type!=="und"&&!(x1<0||y1<0||x2<0||y2<0))continue; // always include a negative coordinate
+    return {p:[x1,y1],q:[x2,y2],dx,dy,m};
+  }
+  return {p:[-3,2],q:[3,-2],dx:6,dy:-4,m:-4/6};
+}
+routes.formula=function(){
+  const types=shuffle(["int","negint","frac","negfrac"]).concat(shuffle(["zero","und"]));
+  const N=6; const st={n:0,first:true,res:[],items:[genFormula(types[0])]};
+  function render(){
+    if(st.n>=N){finishMission("formula");
+      app.innerHTML=missionHeader("formula")+`<div class="panel stack"><div class="fb good">Approved. m = (y₂ − y₁) ÷ (x₂ − x₁). Same order on top and bottom, and watch the signs.</div><div class="row">${nextBtn("formula")}<button class="btn" type="button" id="again">Do 6 more</button></div></div>`;
+      wireGo(app);$("#again").addEventListener("click",()=>{st.n=0;st.res=[];st.first=true;st.items=[genFormula(types[0])];render()});return}
+    const c=st.items[st.n];
+    app.innerHTML=missionHeader("formula")+`<div class="split">
+      <div class="panel stack"><div class="row" style="justify-content:space-between"><span class="eyebrow">Ramp ${st.n+1} of ${N}</span>${dots(N,st.res)}</div>
+        <p>Find the slope of the ramp through these two points:</p>
+        <div class="row"><span class="ptbox"><span class="a">${pt(c.p)}</span></span><span class="ptbox"><span class="b">${pt(c.q)}</span></span></div>
+        <div class="eq" style="font-size:18px">m = (y₂ − y₁) ÷ (x₂ − x₁)</div>
+        <div class="inrow">
+          <label for="inDy">Change in y<input id="inDy" class="rateinput" autocomplete="off"></label>
+          <label for="inDx">Change in x<input id="inDx" class="rateinput" autocomplete="off"></label>
+          <label for="inM">Slope<input id="inM" class="rateinput" autocomplete="off"></label>
+        </div>
+        <div class="row"><button class="btn primary" type="button" id="chk">Check</button><button class="btn" type="button" id="hint">Hint</button></div>
+        <div id="fb"></div>
+      </div>
+      <div class="panel stack"><h3>Checker's view</h3><canvas id="cv"></canvas><p class="small" id="cap">The ramp appears here after you check.</p></div></div>`;
+    wireGo(app);
+    let shown=false;
+    const draw=()=>{const cv=$("#cv");if(!cv)return;const g=grid(cv,[-9,9],[-9,9],440);
+      if(shown){fullLine(g,c.p,c.q,css("--steady"),3)}
+      dot(g,c.p,css("--run"),shown?pt(c.p):"");dot(g,c.q,css("--rise"),shown?pt(c.q):"")};
+    redraw=draw;draw();
+    $("#hint").addEventListener("click",()=>{st.first=false;
+      $("#fb").innerHTML=`<div class="fb tip">Write it out: (${neg(c.q[1])} − ${c.p[1]<0?"("+neg(c.p[1])+")":c.p[1]}) ÷ (${neg(c.q[0])} − ${c.p[0]<0?"("+neg(c.p[0])+")":c.p[0]}). Subtracting a negative is adding.</div>`});
+    $("#chk").addEventListener("click",()=>{
+      const dy=parseNum($("#inDy").value), dx=parseNum($("#inDx").value), m=parseNum($("#inM").value);
+      const fwd=dy===c.dy&&dx===c.dx, bwd=dy===-c.dy&&dx===-c.dx;
+      const okDy=dy===c.dy||dy===-c.dy, okDx=dx===c.dx||dx===-c.dx||(dx===0&&c.dx===0);
+      const okPair=fwd||bwd||(c.dx===0&&dx===0&&okDy)||(c.dy===0&&dy===0&&okDx);
+      const okM=near(m,c.m)||(c.m===0&&m===0);
+      [["#inDy",okDy&&okPair],["#inDx",okDx&&okPair],["#inM",okM]].forEach(([s,o])=>{const el=$(s);el.classList.remove("ok","no");el.classList.add(o?"ok":"no")});
+      if(okPair&&okM){score("formula",st.first);st.res[st.n]=st.first;shown=true;draw();
+        const msg=c.m===UND?`Change in x is 0. You can't divide by 0, so the slope is <b>undefined</b>. The ramp is a straight drop.`:c.m===0?`Change in y is 0, so the slope is 0 ÷ ${neg(c.dx)} = <b>0</b>. A flat ramp.`:`m = ${neg(c.dy)} ÷ ${neg(c.dx)} = <b>${frac(c.dy,c.dx)}</b>. ${c.m>0?"Uphill.":"Downhill."}`;
+        $("#cap").textContent="The Checker confirms: "+(c.m===UND?"straight up and down.":c.m===0?"flat.":c.m>0?"uphill from left to right.":"downhill from left to right.");
+        $("#fb").innerHTML=`<div class="fb good">${msg}</div><div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="nx">${st.n+1<N?"Next ramp →":"Finish →"}</button></div>`;
+        $("#nx").addEventListener("click",()=>{st.n++;st.first=true;if(st.n<N)st.items.push(genFormula(types[st.n]));render()});}
+      else{st.first=false;
+        let tip="Check the boxes marked red.";
+        if((dy===c.dy&&dx===-c.dx)||(dy===-c.dy&&dx===c.dx))tip="You subtracted in different orders on top and bottom. Start with the same point both times.";
+        else if(okPair&&near(m,c.dx/c.dy))tip="Your fraction is upside down. Change in y goes on top.";
+        else if(okPair&&c.m===UND)tip="Your change in x is 0. What happens when you divide by 0? Type <b>undefined</b>.";
+        else if(okPair)tip="The changes are right. Now divide: change in y ÷ change in x.";
+        else if(!okDy||!okDx)tip="Check your subtraction. Watch for subtracting a negative: 2 − (−3) = 5.";
+        $("#fb").innerHTML=`<div class="fb tip">${tip}</div>`}
+    });
+  }
+  render();
+};
+
+/* ---------- MISSION 4: MARBLE RUN ---------- */
+const LEVELS=[
+  {start:[1,11],cup:[10,2],t:[[-1,2],[-2,1],[-1,1]]},
+  {start:[0,12],cup:[16,5],t:[[-1,3],[-3,2],[-1,4]]},
+  {start:[1,12],cup:[11,1],t:[[-1,1],"U",[-1,2]]}
+];
+const tStr=t=>t==="U"?"undefined":frac(t[0],t[1]);
+routes.marble=function(){
+  const st={lv:0,first:true,res:[],pts:null};
+  function reset(){const L=LEVELS[st.lv];st.pts=[L.start.slice()];for(let i=1;i<=3;i++){const p=st.pts[i-1];st.pts.push([Math.min(16,p[0]+3),p[1]])}}
+  reset();
+  function segOk(i){const a=st.pts[i],b=st.pts[i+1],t=LEVELS[st.lv].t[i],dx=b[0]-a[0],dy=b[1]-a[1];
+    if(t==="U")return dx===0&&dy<0; return dx>0&&dy*t[1]===t[0]*dx}
+  function slopeStr(i){const a=st.pts[i],b=st.pts[i+1],dx=b[0]-a[0],dy=b[1]-a[1];if(dx===0&&dy===0)return "—";if(dx===0)return "undefined";return neg(dy)+"/"+dx}
+  const atCup=()=>{const e=st.pts[3],c=LEVELS[st.lv].cup;return e[0]===c[0]&&e[1]===c[1]};
+  function render(){
+    if(st.lv>=LEVELS.length){finishMission("marble");
+      app.innerHTML=missionHeader("marble")+`<div class="panel stack"><div class="fb good">Approved. All three runs work. Same slope can come in different sizes: −1/2 is down 1, right 2, or down 3, right 6.</div><div class="row">${nextBtn("marble")}<button class="btn" type="button" id="again">Build them again</button></div></div>`;
+      wireGo(app);$("#again").addEventListener("click",()=>{st.lv=0;st.res=[];st.first=true;reset();render()});return}
+    const L=LEVELS[st.lv];
+    app.innerHTML=missionHeader("marble")+`<div class="split wide">
+      <div class="panel stack"><div class="row" style="justify-content:space-between"><span class="eyebrow">Run ${st.lv+1} of ${LEVELS.length}</span>${dots(LEVELS.length,st.res)}</div>
+        <canvas id="cv" aria-label="Marble run grid. Drag the round handles, or type end points in the table."></canvas>
+        <p class="small">Start peg at ${pt(L.start)}. Cup at ${pt(L.cup)}. Drag a handle, or type the end point in the table.</p></div>
+      <div class="panel stack"><h3>Spec sheet</h3>
+        <div class="tblwrap"><table class="seg"><tr><th>Ramp</th><th>Target</th><th>Ends at</th><th>Your slope</th></tr>
+        ${[0,1,2].map(i=>`<tr><td>${i+1}</td><td>${tStr(L.t[i])}</td><td><input class="coord" id="ex${i}" value="${st.pts[i+1][0]}" aria-label="Ramp ${i+1} end x"> , <input class="coord" id="ey${i}" value="${st.pts[i+1][1]}" aria-label="Ramp ${i+1} end y"></td><td id="sl${i}"></td></tr>`).join("")}
+        </table></div>
+        <div class="row"><button class="btn primary" type="button" id="go">Release the marble</button><button class="btn" type="button" id="rs">Reset</button></div>
+        <div id="fb"></div></div></div>`;
+    wireGo(app);
+    let ball=null, drag=null, G=null;
+    const draw=()=>{const cv=$("#cv");if(!cv)return;const g=grid(cv,[0,16],[0,12],460);G=g;const {ctx}=g;
+      // cup
+      const cx=g.sx(L.cup[0]),cy=g.sy(L.cup[1]),cw=g.cell*0.9;ctx.strokeStyle=css("--warn");ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx-cw,cy-g.cell*0.8);ctx.lineTo(cx-cw*0.7,cy+g.cell*0.35);ctx.lineTo(cx+cw*0.7,cy+g.cell*0.35);ctx.lineTo(cx+cw,cy-g.cell*0.8);ctx.stroke();
+      ctx.fillStyle=css("--warn");ctx.font="bold 12px "+css("--mono");ctx.textAlign="center";ctx.fillText("CUP",cx,cy+g.cell*0.35+14);
+      // ramps
+      for(let i=0;i<3;i++){const a=st.pts[i],b=st.pts[i+1];ctx.strokeStyle=segOk(i)?css("--steady"):css("--plate-hi");ctx.lineWidth=7;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(g.sx(a[0]),g.sy(a[1]));ctx.lineTo(g.sx(b[0]),g.sy(b[1]));ctx.stroke();
+        ctx.fillStyle=css("--muted");ctx.font="bold 13px "+css("--mono");ctx.textAlign="center";ctx.fillText(String(i+1),(g.sx(a[0])+g.sx(b[0]))/2-10,(g.sy(a[1])+g.sy(b[1]))/2-10)}
+      // start peg + handles
+      ctx.fillStyle=css("--ink");ctx.beginPath();ctx.arc(g.sx(L.start[0]),g.sy(L.start[1]),6,0,7);ctx.fill();
+      for(let i=1;i<=3;i++){const p=st.pts[i];ctx.fillStyle=css("--surface");ctx.strokeStyle=css("--accent");ctx.lineWidth=3;ctx.beginPath();ctx.arc(g.sx(p[0]),g.sy(p[1]),10,0,7);ctx.fill();ctx.stroke()}
+      if(ball){ctx.fillStyle=css("--marble");ctx.beginPath();ctx.arc(g.sx(ball[0]),g.sy(ball[1])-9,9,0,7);ctx.fill()}
+    };
+    function table(){for(let i=0;i<3;i++){const td=$("#sl"+i);if(!td)return;td.textContent=slopeStr(i)+(segOk(i)?"  ✓":"");td.className=segOk(i)?"ok":"no";$("#ex"+i).value=st.pts[i+1][0];$("#ey"+i).value=st.pts[i+1][1]}}
+    redraw=draw;draw();table();
+    const cv=$("#cv");
+    const toGrid=e=>{const r=cv.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;return [(x-G.sx(0))/G.cell,(G.sy(0)-y)/G.cell]};
+    cv.addEventListener("pointerdown",e=>{if(anim)return;const q=toGrid(e);let best=-1,bd=0.9;for(let i=1;i<=3;i++){const d=Math.hypot(st.pts[i][0]-q[0],st.pts[i][1]-q[1]);if(d<bd){bd=d;best=i}}
+      if(best>0){drag=best;cv.setPointerCapture(e.pointerId);e.preventDefault()}});
+    cv.addEventListener("pointermove",e=>{if(!drag)return;const q=toGrid(e);const nx=Math.max(0,Math.min(16,Math.round(q[0]))),ny=Math.max(0,Math.min(12,Math.round(q[1])));
+      if(nx!==st.pts[drag][0]||ny!==st.pts[drag][1]){st.pts[drag]=[nx,ny];draw();table()}});
+    const end=()=>{drag=null};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+    for(let i=0;i<3;i++){["ex","ey"].forEach((k,j)=>{$("#"+k+i).addEventListener("change",e=>{const v=parseNum(e.target.value);if(typeof v==="number"&&Number.isInteger(v)){st.pts[i+1][j]=Math.max(0,Math.min(j?12:16,v))}draw();table()})})}
+    $("#rs").addEventListener("click",()=>{reset();ball=null;draw();table();$("#fb").innerHTML=""});
+    $("#go").addEventListener("click",()=>{if(anim)return;
+      const bad=[0,1,2].filter(i=>!segOk(i));
+      if(bad.length){st.first=false;const i=bad[0],t=L.t[i];
+        $("#fb").innerHTML=`<div class="fb tip">Ramp ${i+1} needs slope ${tStr(t)}. ${t==="U"?"Undefined means a straight drop: keep the same x and move only down.":`That's down ${Math.abs(t[0])} for every ${t[1]} to the right (or any multiple of that).`}</div>`;return}
+      // animate marble along path, then into cup or off the end
+      const path=st.pts.map(p=>p.slice()); const hit=atCup();
+      if(!hit){const e=path[3];path.push([e[0]+0.8,e[1]-0.2],[e[0]+1.2,-1])}
+      const segs=[];let total=0;for(let i=0;i<path.length-1;i++){const d=Math.hypot(path[i+1][0]-path[i][0],path[i+1][1]-path[i][1]);segs.push(d);total+=d}
+      const done=()=>{anim=null;ball=hit?path[3].slice():null;draw();
+        if(hit){score("marble",st.first);st.res[st.lv]=st.first;
+          $("#fb").innerHTML=`<div class="fb good">In the cup! All three ramps match the spec.</div><div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="nx">${st.lv+1<LEVELS.length?"Next run →":"Finish →"}</button></div>`;
+          $("#nx").addEventListener("click",()=>{st.lv++;st.first=true;if(st.lv<LEVELS.length)reset();render()});}
+        else{st.first=false;$("#fb").innerHTML=`<div class="fb tip">Every slope is right, but the marble missed the cup at ${pt(L.cup)}. Keep each slope, but change how long the ramps are. Try equivalent fractions.</div>`}};
+      if(reduce){done();return}
+      const t0=performance.now(), dur=Math.max(1400,total*170);
+      const stepF=now=>{let s=Math.min(1,(now-t0)/dur)*total,i=0;while(i<segs.length-1&&s>segs[i]){s-=segs[i];i++}
+        const a=path[i],b=path[i+1],f=segs[i]?Math.min(1,s/segs[i]):1;ball=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];draw();
+        if(now-t0<dur)anim=requestAnimationFrame(stepF);else done()};
+      anim=requestAnimationFrame(stepF);
+    });
+  }
+  render();
+};
+
+/* ---------- MISSION 5: SPEC SHEET ---------- */
+const SPECS=[
+  {ctx:"Spool scale",xl:"Time (h)",yl:"Spool weight (g)",p:[[1,950],[4,800]],m:-50,ok:"The spool loses 50 g every hour.",bad:["The spool gains 50 g every hour.","The spool loses 1 g every 50 hours."]},
+  {ctx:"Print tower",xl:"Time (min)",yl:"Height (mm)",p:[[2,9],[7,24]],m:3,ok:"The tower grows 3 mm every minute.",bad:["The tower grows 1 mm every 3 minutes.","The tower shrinks 3 mm every minute."]},
+  {ctx:"Bed heater",xl:"Time (min)",yl:"Temperature (°C)",p:[[0,25],[3,70]],m:15,ok:"The bed heats up 15 °C every minute.",bad:["The bed heats up 45 °C every minute.","The bed cools 15 °C every minute."]},
+  {ctx:"Cooling hot end",xl:"Time (min)",yl:"Temperature (°C)",p:[[2,210],[6,150]],m:-15,ok:"The hot end cools 15 °C every minute.",bad:["The hot end heats up 15 °C every minute.","The hot end cools 60 °C every minute."]},
+  {ctx:"Filament cost",xl:"Length (m)",yl:"Cost ($)",p:[[5,1.5],[20,6]],m:0.3,ok:"Filament costs $0.30 for every meter.",bad:["Filament costs $3.00 for every meter.","You get 0.3 meters for every dollar."]},
+  {ctx:"Marble ramp",xl:"Across (cm)",yl:"Height (cm)",p:[[10,30],[40,18]],m:-0.4,ok:"The ramp drops 0.4 cm for every 1 cm across.",bad:["The ramp rises 0.4 cm for every 1 cm across.","The ramp drops 12 cm for every 1 cm across."]}
+];
+routes.spec=function(){
+  const N=4; const items=shuffle(SPECS).slice(0,N); const st={n:0,first:true,res:[]};
+  function render(){
+    if(st.n>=N){finishMission("spec");
+      app.innerHTML=missionHeader("spec")+`<div class="panel stack"><div class="fb good">Approved. Slope is a rate of change: output units per input unit. Positive grows, negative shrinks.</div><div class="row">${nextBtn("spec")}</div></div>`;wireGo(app);return}
+    const c=items[st.n], opts=shuffle([c.ok].concat(c.bad)); let picked=null;
+    const cell=v=>Number.isInteger(v)?fmt(v):(c.ctx==="Filament cost"?v.toFixed(2):fmt(v));
+    app.innerHTML=missionHeader("spec")+`<div class="split">
+      <div class="panel stack"><div class="row" style="justify-content:space-between"><span class="eyebrow">Spec sheet ${st.n+1} of ${N}</span>${dots(N,st.res)}</div>
+        <div class="ctxcard"><h3>${c.ctx}</h3><div class="tblwrap"><table class="log"><tr><th>${c.xl}</th><td>${cell(c.p[0][0])}</td><td>${cell(c.p[1][0])}</td></tr><tr><th>${c.yl}</th><td>${cell(c.p[0][1])}</td><td>${cell(c.p[1][1])}</td></tr></table></div></div>
+        <div class="inrow"><label for="inM">Slope<input id="inM" class="rateinput" autocomplete="off"></label></div>
+        <p><b>What does the slope mean?</b></p>
+        <div class="choices">${opts.map((o,i)=>`<button type="button" class="choice" data-o="${i}">${o}</button>`).join("")}</div>
+        <div class="row"><button class="btn primary" type="button" id="chk">Check</button></div>
+        <div id="fb"></div></div>
+      <div class="panel stack"><h3>The readings</h3><canvas id="cv"></canvas><p class="small">The line through the two readings. Its slope is the rate.</p></div></div>`;
+    wireGo(app);
+    app.querySelectorAll(".choice").forEach(b=>b.addEventListener("click",()=>{picked=+b.dataset.o;app.querySelectorAll(".choice").forEach(x=>x.classList.remove("ok","no"));b.style.borderColor="var(--accent)";app.querySelectorAll(".choice").forEach(x=>{if(x!==b)x.style.borderColor=""})}));
+    const draw=()=>{const cv=$("#cv");if(!cv)return;const k=setupCanvas(cv,260),ctx=k.ctx,pad={l:56,r:16,t:16,b:40};
+      const xs=c.p.map(p=>p[0]),ys=c.p.map(p=>p[1]);const X=[0,Math.max(...xs)*1.25],lo=Math.min(0,...ys),hi=Math.max(...ys)*1.2;
+      const sx=x=>pad.l+(x-X[0])/(X[1]-X[0])*(k.w-pad.l-pad.r),sy=y=>k.h-pad.b-(y-lo)/(hi-lo)*(k.h-pad.t-pad.b);
+      ctx.clearRect(0,0,k.w,k.h);ctx.strokeStyle=css("--axis");ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(pad.l,sy(lo));ctx.lineTo(k.w-pad.r,sy(lo));ctx.moveTo(pad.l,sy(lo));ctx.lineTo(pad.l,pad.t);ctx.stroke();
+      const f=x=>c.p[0][1]+c.m*(x-c.p[0][0]);ctx.strokeStyle=css("--steady");ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx(X[0]),sy(f(X[0])));ctx.lineTo(sx(X[1]),sy(f(X[1])));ctx.save();ctx.rect(pad.l,pad.t,k.w-pad.l-pad.r,k.h-pad.t-pad.b);ctx.clip();ctx.stroke();ctx.restore();
+      ctx.fillStyle=css("--accent");c.p.forEach(p=>{ctx.beginPath();ctx.arc(sx(p[0]),sy(p[1]),6,0,7);ctx.fill()});
+      ctx.fillStyle=css("--muted");ctx.font="12px "+css("--mono");ctx.textAlign="center";c.p.forEach(p=>ctx.fillText(cell(p[0]),sx(p[0]),k.h-pad.b+16));ctx.textAlign="right";c.p.forEach(p=>ctx.fillText(cell(p[1]),pad.l-6,sy(p[1])+4));
+      ctx.font="13px "+css("--body");ctx.textAlign="center";ctx.fillText(c.xl,(pad.l+k.w)/2,k.h-6);ctx.save();ctx.translate(14,(k.h)/2);ctx.rotate(-Math.PI/2);ctx.fillText(c.yl,0,0);ctx.restore()};
+    redraw=draw;draw();
+    $("#chk").addEventListener("click",()=>{const m=parseNum($("#inM").value), okM=near(m,c.m), okO=picked!=null&&opts[picked]===c.ok;
+      const el=$("#inM");el.classList.remove("ok","no");el.classList.add(okM?"ok":"no");
+      app.querySelectorAll(".choice").forEach((b,i)=>{b.classList.remove("ok","no");if(i===picked)b.classList.add(okO?"ok":"no")});
+      if(okM&&okO){score("spec",st.first);st.res[st.n]=st.first;
+        $("#fb").innerHTML=`<div class="fb good">(${cell(c.p[1][1])} − ${cell(c.p[0][1])}) ÷ (${cell(c.p[1][0])} − ${cell(c.p[0][0])}) = ${fmt(c.m)}. ${c.ok}</div><div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="nx">${st.n+1<N?"Next spec sheet →":"Finish →"}</button></div>`;
+        $("#nx").addEventListener("click",()=>{st.n++;st.first=true;render()});}
+      else{st.first=false;let tip="";
+        if(!okM)tip=(typeof m==="number"&&near(m,-c.m))?"Check the sign. Is the output going up or down?":(typeof m==="number"&&near(m,1/c.m))?"Upside down. Output change goes on top.":"Slope = (second output − first output) ÷ (second input − first input).";
+        else tip=picked==null?"Your slope is right. Now pick what it means.":"Your slope is right. Which sentence uses the same number, the right direction, and output per input?";
+        $("#fb").innerHTML=`<div class="fb tip">${tip}</div>`}});
+  }
+  render();
+};
+
+/* ---------- REPORT ---------- */
+routes.report=function(){
+  const done=MISSIONS.filter(M=>S.m[M.id].done).length;
+  const rows=MISSIONS.map(M=>{const m=S.m[M.id],pct=m.total?Math.round(m.first/m.total*100):null;return {M,m,pct}});
+  const flags=rows.filter(r=>r.m.total&&r.pct<70);
+  app.innerHTML=`<div class="row" style="margin-bottom:16px;justify-content:space-between"><div class="stack" style="gap:4px"><span class="eyebrow">Design report · ${new Date().toLocaleDateString()}</span><h2>${esc(S.name||"Unnamed designer")}</h2></div><button class="btn" type="button" data-go="home">Mission map</button></div>
+    <div class="stack">
+    <div class="badge ${done===5?"":"partial"}"><svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="24" fill="none" stroke="currentColor" stroke-width="3"/><path d="M12 18 L26 24 L32 36 L42 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><h3>${done===5?"Approved marble run designer":`${done} of 5 missions complete`}</h3><p class="small">${done===5?"You can find slope from a graph, from two points, and from a real-world table, and say what it means.":"Finish the missions marked below, then show this screen."}</p></div></div>
+    <div class="reportgrid">${rows.map(r=>`<div class="stat"><span class="eyebrow">${r.M.n}</span><b>${r.M.t}</b><span class="big">${r.pct==null?"—":r.pct+"%"}</span><span class="small">${r.m.total?`${r.m.first} of ${r.m.total} right on the first try`:"Not started"} · ${r.m.done?"done":"not done"}</span></div>`).join("")}</div>
+    <div class="panel stack"><h3>What to practice</h3>${flags.length?`<p>Below 70% on the first try: ${flags.map(r=>`<b>${r.M.t}</b>`).join(", ")}. Tracker tags: <span class="mono">${[...new Set(flags.map(r=>r.M.tag))].join(", ")}</span>.</p>`:`<p>${done?"Nothing flagged. Nice work.":"Start a mission to see results."}</p>`}
+    <p class="small">Teacher: first-try scores count only the first attempt on each item. Using a hint or the staircase button counts as a second try.</p></div>
+    <div id="turnin"></div>
+    <div class="row"><button class="btn" type="button" id="reset">Start over on this device</button><span id="resetMsg" class="small"></span></div>
+    </div>`;
+  wireGo(app);
+  window.TurnIn&&TurnIn.mount(document.getElementById("turnin"),{lesson:'3.1',module:'Rise & Run Marble Lab',name:S.name,data:()=>({
+    missionsDone:done+" of "+MISSIONS.length,
+    firstTry:(()=>{const a=rows.reduce((s,r)=>s+r.m.first,0),b=rows.reduce((s,r)=>s+r.m.total,0);return b?Math.round(a/b*100)+"%":"none"})(),
+    practice:flags.map(r=>r.M.t).join(", "),
+    tags:[...new Set(flags.map(r=>r.M.tag))].join(", "),
+    missions:rows.map(r=>({name:r.M.t,first:r.m.first,total:r.m.total,pct:r.pct,done:!!r.m.done}))
+  })});
+  let armed=false;
+  $("#reset").addEventListener("click",()=>{if(!armed){armed=true;$("#resetMsg").textContent="Tap again to erase all progress on this device.";return}S=blank();save();go("home")});
+};
+
+updateBar();
+go(location.hash.slice(1)||"home");
+})();
+</script>
+
+</body></html>
