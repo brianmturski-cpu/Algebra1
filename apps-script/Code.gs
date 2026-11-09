@@ -7,7 +7,7 @@
  * That keeps the same web app URL, so the class site doesn't need to change.
  */
 const TAB = 'Turn-ins';
-const HEAD = ['Received', 'Lesson', 'Lab', 'First', 'Last', 'Progress', 'First-try %', 'Needs practice',
+const HEAD = ['Received', 'Lesson', 'Lab', 'First name', 'Progress', 'First-try %', 'Needs practice',
   'Tracker tags', 'Mission detail', 'Submission ID', 'Data'];
 
 function sheet_() {
@@ -35,7 +35,7 @@ function doPost(e) {
     const raw = (e && e.postData && e.postData.contents) || '';
     if (raw.length > 60000) return json_({ ok: false, error: 'too big' });
     const d = JSON.parse(raw);
-    if (!d || !d.lesson || !d.first || !d.last || !d.submissionId) return json_({ ok: false, error: 'missing fields' });
+    if (!d || !d.lesson || !d.first || !d.submissionId) return json_({ ok: false, error: 'missing fields' });
     const sh = sheet_();
     const id = clip_(d.submissionId, 40);
     // The page may send the same turn-in twice if the first reply was blocked: keep one.
@@ -48,7 +48,7 @@ function doPost(e) {
         (m.done === false && m.total ? ', not done' : '');
     }).join('\n');
     sh.appendRow([
-      new Date(), clip_(d.lesson, 10), clip_(d.module, 60), clip_(d.first, 60), clip_(d.last, 60),
+      new Date(), clip_(d.lesson, 10), clip_(d.module, 60), clip_(d.first, 60),
       clip_(d.missionsDone, 60) + (d.team ? ' · ' + clip_(d.team, 120) : ''), clip_(d.firstTry, 10),
       clip_(d.practice, 300), clip_(d.tags, 200), clip_(detail, 2000), id, raw
     ]);
