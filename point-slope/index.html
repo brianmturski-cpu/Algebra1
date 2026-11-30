@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Block 3.6 Point-Slope Form</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<script src="../config.js"></script><script src="../turnin.js"></script>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#1d1b18;--muted:#5d5850;--line:#ddd6c8;--accent:#d9480f;--soft:#ffe8dc;--ok:#1f7a4d;--bad:#b42318;--ti-bg:#fffdf8}
+@media (prefers-color-scheme:dark){:root{--bg:#16150f;--card:#211f19;--ink:#f1ece2;--muted:#b0a898;--line:#3a362d;--accent:#ff8a4c;--soft:#3a2418;--ok:#5fd0b2;--bad:#ff8a80;--ti-bg:#211f19}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:780px;margin:0 auto;padding:28px 16px 90px}
+h1{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:clamp(1.9rem,6vw,2.8rem);line-height:1.05;margin:0 0 6px}
+h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:700;font-size:1.5rem;margin:0 0 4px}
+.sub,.note{color:var(--muted)}
+.sub{margin:0 0 18px}
+section{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px 18px 20px;margin:18px 0;display:grid;gap:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5}
+.tabs a{font-weight:700;text-decoration:none;color:var(--accent);border:2px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--card)}
+.ref{width:100%;border-collapse:collapse;font-size:.95rem}
+.ref th,.ref td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+.ref th{background:var(--soft)}
+.q{display:grid;gap:8px;padding-top:12px;border-top:1px dashed var(--line)}
+.q:first-of-type{border-top:0;padding-top:0}
+.q p{margin:0}
+.f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.f label{font-size:.9rem;font-weight:700;color:var(--muted);min-width:7.5em}
+.f input{font:inherit;font-size:1.05rem;flex:1 1 220px;min-width:0;padding:9px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.f input:focus{outline:3px solid var(--accent);outline-offset:1px}
+.mark{font-weight:700;min-width:1.5em}
+.mark.ok{color:var(--ok)}.mark.bad{color:var(--bad)}
+.btn{font:inherit;font-weight:700;padding:10px 18px;border-radius:999px;border:2px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;min-height:44px;justify-self:start}
+.keys{display:flex;flex-wrap:wrap;gap:6px}
+.keys button{font:inherit;padding:4px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:36px}
+.tip{background:var(--soft);border-radius:12px;padding:10px 14px;margin:0}
+.ti h3{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+</style>
+</head>
+<body>
+<a href="../" style="position:fixed;left:10px;bottom:10px;z-index:50;font:700 14px system-ui,sans-serif;background:#1d1b18;color:#fff;padding:8px 12px;border-radius:999px;text-decoration:none;opacity:.85">&larr; All labs</a>
+<main>
+  <h1>Block 3.6 · Point-Slope Form</h1>
+  <p class="sub">Pin &amp; Tilt. Type your answers here, then tap <b>Turn it in</b> at the end of each part. Your answers save on this device as you type.</p>
+  <nav class="tabs"><a href="#notes">A · Notes</a><a href="#solo">C · Solo Round</a><a href="#exit">Exit ticket</a><a href="#hw">Homework</a></nav>
+
+  <section id="ref">
+    <h2>Reference card</h2>
+    <table class="ref"><tr><th>Form</th><th>Use it when you know…</th><th>Example</th></tr>
+      <tr><td>y = mx + b</td><td>the start and the rate</td><td>y = 2x + 3</td></tr>
+      <tr><td>y − y₁ = m(x − x₁)</td><td>the rate and any one point</td><td>y − 11 = 2(x − 4)</td></tr>
+      <tr><td>Ax + By = C</td><td>two things add up to a total</td><td>2x + 3y = 12</td></tr></table>
+    <p class="tip"><b>Pin</b> = the point (x₁, y₁). Read the signs backward: y + 5 means y₁ = −5. <b>Tilt</b> = the slope m.<br>
+    Typing tips: use - for minus, 1/2 for ½, and no spaces needed. Example: <b>y+4=5(x-3)</b></p>
+    <div class="keys" aria-label="Insert a symbol"><span class="note">Tap to type:</span><button type="button" data-k="−">−</button><button type="button" data-k="(">(</button><button type="button" data-k=")">)</button><button type="button" data-k="½">½</button><button type="button" data-k="=">=</button></div>
+  </section>
+
+  <section id="notes"><h2>Part A · Notes</h2><p class="note">Fill these in during the mini-lesson. Tap Check to see if you've got it.</p><div id="qA"></div><button class="btn" type="button" data-check="A">Check my notes</button></section>
+  <p class="note" style="margin:0 4px">Part B is the Showdown on your team whiteboard. Nothing to type here.</p>
+  <section id="solo"><h2>Part C · Solo Round</h2><p class="note">On your own. Every right answer adds a point to your team. Tap Check, fix anything with a ✗, then turn it in.</p><div id="qC"></div><button class="btn" type="button" data-check="C">Check my answers</button><div id="tiC"></div></section>
+  <section id="exit"><h2>Exit ticket</h2><p class="note">Alone and silent. No checking on this one: just do your best and turn it in.</p><div id="qE"></div><div id="tiE"></div></section>
+  <section id="hw"><h2>Homework · due Wed 12/2</h2><p class="note">About 25 minutes. Check, fix, then turn it in.</p><div id="qH"></div>
+    <div class="q"><p>How confident do you feel about point-slope form? (1 = not yet, 4 = I could teach it)</p><div class="f"><label for="H-conf">1, 2, 3 or 4</label><input id="H-conf" data-free="1" inputmode="numeric" maxlength="1"></div></div>
+    <button class="btn" type="button" data-check="H">Check my homework</button><div id="tiH"></div></section>
+</main>
+<script>
+/* [part, id, prompt, [[label, accepted answers...]...]]  answers compare after removing spaces and unifying minus signs */
+const Q=[
+ ['A','A1','Rideshare: $2 per mile. A 4-mile ride costs $11.',[['Point-slope','y-11=2(x-4)'],['y = mx + b','y=2x+3'],['What b means','*']]],
+ ['A','A2','Sign trap: the line through (−3, 4) with slope 2.',[['Point-slope','y-4=2(x+3)']]],
+ ['C','C1','Write the line through (3, −4) with slope 5 in point-slope form.',[['Point-slope','y+4=5(x-3)']]],
+ ['C','C2','Name the pin and the tilt of y + 2 = −4(x + 7).',[['Pin (x, y)','(-7,-2)'],['Tilt','-4']]],
+ ['C','C3','Change y − 9 = −2(x − 3) into y = mx + b.',[['y = mx + b','y=-2x+15']]],
+ ['C','C4','A bakery has 6 dozen cookies done at hour 2 and bakes 3 dozen per hour.',[['Point-slope','y-6=3(x-2)'],['y = mx + b','y=3x','y=3x+0'],['Dozen at hour 5','15','15dozen']]],
+ ['C','C5','★ Write the line through (1, 2) and (5, 14) in both forms.',[['Point-slope','y-2=3(x-1)','y-14=3(x-5)'],['y = mx + b','y=3x-1']]],
+ ['C','C6','★ The line perpendicular to y = ½x + 1 through (2, −3), in both forms.',[['Point-slope','y+3=-2(x-2)'],['y = mx + b','y=-2x+1']]],
+ ['E','E1','Write the line through (4, −1) with slope −3 in point-slope form.',[['Point-slope','y+1=-3(x-4)']]],
+ ['E','E2','Change y − 2 = 4(x + 1) into y = mx + b.',[['y = mx + b','y=4x+6']]],
+ ['E','E3','★ A sunflower is 9 cm tall on day 3 and grows 2 cm per day. Write the equation. How tall is it on day 10?',[['Point-slope','y-9=2(x-3)'],['Height on day 10','23','23cm']]],
+ ['H','H1','Review: find both intercepts of 2x + 3y = 12.',[['x-intercept','(6,0)','6'],['y-intercept','(0,4)','4']]],
+ ['H','H2','Review: find the slope through (1, 2) and (3, 10).',[['Slope','4']]],
+ ['H','H3','Review: write y = mx + b with slope −2 and y-intercept 5.',[['y = mx + b','y=-2x+5']]],
+ ['H','H4','Write the line through (−2, 5) with slope 3 in point-slope form, then y = mx + b.',[['Point-slope','y-5=3(x+2)'],['y = mx + b','y=3x+11']]],
+ ['H','H5','Name the pin and tilt of y + 6 = −½(x − 8), then change it to y = mx + b.',[['Pin (x, y)','(8,-6)'],['Tilt','-1/2'],['y = mx + b','y=-1/2x-2','y=-x/2-2']]],
+ ['H','H6','Think: Plan A costs $40 for 3 GB and $5 for each extra GB. Plan B is y = 3x + 45. Write Plan A as y = mx + b. At how many GB do the plans cost the same?',[['Plan A','y=5x+25'],['Same cost at (GB)','10','10gb']]]];
+const LS='alg1-3.6-answers';
+let A={};try{A=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){}
+function save(){try{localStorage.setItem(LS,JSON.stringify(A))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function norm(s){return String(s).toLowerCase().replace(/[−–—]/g,'-').replace(/½/g,'1/2').replace(/⅔/g,'2/3').replace(/[\s*·]/g,'').replace(/=1\(/g,'=(').replace(/=-1\(/g,'=-(').replace(/^y=/,'y=')}
+function ok(f,v){if(f[1]==='*')return v.trim().length>0;const n=norm(v);return f.slice(1).some(a=>norm(a)===n)}
+Q.forEach(([p,id,t,fs])=>{
+  document.getElementById('q'+p).insertAdjacentHTML('beforeend',`<div class="q"><p><b>${id.slice(1)}.</b> ${t}</p>${fs.map((f,i)=>`<div class="f"><label for="${id}-${i}">${f[0]}</label><input id="${id}-${i}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(A[id+'-'+i]||'')}"><span class="mark" id="m-${id}-${i}" aria-live="polite"></span></div>`).join('')}</div>`)});
+const conf=document.getElementById('H-conf');conf.value=A['H-conf']||'';
+let last=null;
+document.addEventListener('focusin',e=>{if(e.target.tagName==='INPUT'&&!e.target.closest('.ti'))last=e.target});
+document.addEventListener('input',e=>{const el=e.target;if(el.tagName!=='INPUT'||el.closest('.ti'))return;A[el.id]=el.value;save();const m=document.getElementById('m-'+el.id);if(m){m.textContent='';m.className='mark'}});
+document.querySelector('.keys').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k||!last)return;const s=last.selectionStart??last.value.length;last.value=last.value.slice(0,s)+k+last.value.slice(last.selectionEnd??s);last.focus();last.setSelectionRange(s+k.length,s+k.length);last.dispatchEvent(new Event('input',{bubbles:true}))});
+function grade(p){const rows=[];Q.filter(q=>q[0]===p).forEach(([,id,,fs])=>fs.forEach((f,i)=>{const v=(A[id+'-'+i]||'').trim();rows.push({id,label:f[0],v,good:v?ok(f,v):false,free:f[1]==='*'})}));return rows}
+document.querySelectorAll('[data-check]').forEach(b=>b.addEventListener('click',()=>{grade(b.dataset.check).forEach((r,k)=>{});
+  Q.filter(q=>q[0]===b.dataset.check).forEach(([,id,,fs])=>fs.forEach((f,i)=>{const v=(A[id+'-'+i]||'').trim(),m=document.getElementById('m-'+id+'-'+i);
+    if(!v){m.textContent='…';m.className='mark';m.title='Not answered yet'}else if(ok(f,v)){m.textContent='✓';m.className='mark ok'}else{m.textContent='✗';m.className='mark bad';m.title='Check your signs and try again'}}))}));
+const TAGS={C1:'sign',C2:'sign',C3:'convert',C4:'convert',C5:'two points',C6:'perpendicular',E1:'sign',E2:'convert',E3:'story'};
+function payload(p,name){const rows=grade(p).filter(r=>!r.free);const right=rows.filter(r=>r.good).length;const miss=rows.filter(r=>!r.good);
+  const d={missionsDone:right+' of '+rows.length+' match the key',firstTry:rows.length?Math.round(right/rows.length*100)+'%':'none',
+    practice:miss.map(r=>r.id+' '+r.label+': '+(r.v||'(blank)')).join('; '),
+    tags:[...new Set(miss.map(r=>TAGS[r.id]).filter(Boolean))].join(', '),
+    missions:grade(p).map(r=>({name:r.id+' '+r.label+' → '+(r.v||'(blank)'),first:r.good?1:0,total:1,pct:r.good?100:0,done:true})),
+    answers:grade(p).map(r=>({q:r.id,part:r.label,answer:r.v,matches:r.good}))};
+  if(p==='H')d.team='confidence '+(A['H-conf']||'?');
+  if(p==='E'){const e=grade('E').filter(r=>!r.free);const core=e.filter(r=>r.id!=='E3');d.team='Exit score (core #1, #2): '+(core.every(r=>r.good)?2:core.some(r=>r.good)?1:0)}
+  return d}
+function mountTI(el,lesson,module,p){if(window.TurnIn)TurnIn.mount(document.getElementById(el),{lesson,module,name:'',data:()=>payload(p)});
+  else document.getElementById(el).innerHTML='<p class="note">Turn-in could not load. Show this screen to your teacher.</p>'}
+mountTI('tiC','3.6','3.6 Solo Round (Part C)','C');
+mountTI('tiE','3.6 exit','3.6 Exit Ticket','E');
+mountTI('tiH','3.6 HW','3.6 Homework','H');
+</script>
+</body>
+</html>
