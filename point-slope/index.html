@@ -43,7 +43,7 @@ section{background:var(--card);border:2px solid var(--line);border-radius:16px;p
 <main>
   <h1>Block 3.6 · Point-Slope Form</h1>
   <p class="sub">Pin &amp; Tilt. Type your answers here, then tap <b>Turn it in</b> at the end of each part. Your answers save on this device as you type.</p>
-  <nav class="tabs"><a href="#notes">A · Notes</a><a href="#solo">C · Solo Round</a><a href="#exit">Exit ticket</a><a href="#hw">Homework</a></nav>
+  <nav class="tabs"><a href="#warm">Warm-up</a><a href="#notes">A · Notes</a><a href="#solo">C · Solo Round</a><a href="#exit">Exit ticket</a><a href="#hw">Homework</a></nav>
 
   <section id="ref">
     <h2>Reference card</h2>
@@ -56,6 +56,7 @@ section{background:var(--card);border:2px solid var(--line);border-radius:16px;p
     <div class="keys" aria-label="Insert a symbol"><span class="note">Tap to type:</span><button type="button" data-k="−">−</button><button type="button" data-k="(">(</button><button type="button" data-k=")">)</button><button type="button" data-k="½">½</button><button type="button" data-k="=">=</button></div>
   </section>
 
+  <section id="warm"><h2>Warm-up · The road trip home 🚗</h2><p class="note">With your partner. Type your own answers, tap Check, then turn it in.</p><div id="qW"></div><button class="btn" type="button" data-check="W">Check my warm-up</button><div id="tiW"></div></section>
   <section id="notes"><h2>Part A · Notes</h2><p class="note">Fill these in during the mini-lesson. Tap Check to see if you've got it.</p><div id="qA"></div><button class="btn" type="button" data-check="A">Check my notes</button></section>
   <p class="note" style="margin:0 4px">Part B is the Showdown on your team whiteboard. Nothing to type here.</p>
   <section id="solo"><h2>Part C · Solo Round</h2><p class="note">On your own. Every right answer adds a point to your team. Tap Check, fix anything with a ✗, then turn it in.</p><div id="qC"></div><button class="btn" type="button" data-check="C">Check my answers</button><div id="tiC"></div></section>
@@ -67,6 +68,9 @@ section{background:var(--card);border:2px solid var(--line);border-radius:16px;p
 <script>
 /* [part, id, prompt, [[label, accepted answers...]...]]  answers compare after removing spaces and unifying minus signs */
 const Q=[
+ ['W','W1','From your homework (#6): 10 tickets. Student tickets cost $5, adult tickets cost $8. Total: $65. How many of each? Guess, check, fix.',[['Student tickets','5'],['Adult tickets','5']]],
+ ['W','W2','After 2 hours of driving you are at mile 130. You drive 60 miles per hour. Write y = mx + b for your mile marker y after x hours.',[['y = mx + b','y=60x+10']]],
+ ['W','W3','What mile did you start at?',[['Starting mile','10','mile10']]],
  ['A','A1','Rideshare: $2 per mile. A 4-mile ride costs $11.',[['Point-slope','y-11=2(x-4)'],['y = mx + b','y=2x+3'],['What b means','*']]],
  ['A','A2','Sign trap: the line through (−3, 4) with slope 2.',[['Point-slope','y-4=2(x+3)']]],
  ['C','C1','Write the line through (3, −4) with slope 5 in point-slope form.',[['Point-slope','y+4=5(x-3)']]],
@@ -113,6 +117,7 @@ function payload(p,name){const rows=grade(p).filter(r=>!r.free);const right=rows
   return d}
 function mountTI(el,lesson,module,p){if(window.TurnIn)TurnIn.mount(document.getElementById(el),{lesson,module,name:'',data:()=>payload(p)});
   else document.getElementById(el).innerHTML='<p class="note">Turn-in could not load. Show this screen to your teacher.</p>'}
+mountTI('tiW','3.6 warm-up','3.6 Warm-up','W');
 mountTI('tiC','3.6','3.6 Solo Round (Part C)','C');
 mountTI('tiE','3.6 exit','3.6 Exit Ticket','E');
 mountTI('tiH','3.6 HW','3.6 Homework','H');
